@@ -1,3 +1,5 @@
+import leafletCssUrl from "leaflet/dist/leaflet.css?url";
+
 import { REACH_VIEWS, type ReachSchool, type ReachView } from "../data/reach";
 import type { Cleanup } from "../types";
 
@@ -86,6 +88,26 @@ function describe(view: ReachView) {
 
 const MARKER_COLORS = ["#a8bede", "#bfa8d8", "#a4c9b0"];
 
+/** Adds Leaflet's stylesheet once, on demand, and resolves when it has loaded. */
+function loadStylesheet(href: string): Promise<void> {
+  const existing = document.querySelector<HTMLLinkElement>(
+    `link[rel="stylesheet"][href="${href}"]`,
+  );
+  if (existing?.sheet) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const link = existing ?? document.createElement("link");
+    link.addEventListener("load", () => resolve(), { once: true });
+    link.addEventListener("error", () => reject(new Error(`Couldn't load ${href}`)), {
+      once: true,
+    });
+    if (!existing) {
+      link.rel = "stylesheet";
+      link.href = href;
+      document.head.appendChild(link);
+    }
+  });
+}
+
 /**
  * The home page "reach" map. Leaflet and the OpenStreetMap tiles are only
  * loaded once the section scrolls near the screen, so visitors who never get
@@ -138,8 +160,30 @@ export function mountReachMap(): Cleanup {
   buttons.forEach((b) => b.addEventListener("click", onClick));
   select(REACH_VIEWS[0].id);
 
+  // Bad connection, or an old tab still pointing at files from a previous
+  // deploy: say so instead of leaving an empty box. The stat card and school
+  // list above still work without the map.
+  const showMapError = () => {
+    if (disposed) return;
+    root.querySelector(".reach-frame")?.classList.add("is-failed");
+    const message = document.createElement("div");
+    message.className = "reach-error";
+    message.setAttribute("role", "status");
+    const text = document.createElement("p");
+    text.textContent = "The map couldn't load. Check your connection, then refresh to try again.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn btn-line btn-sm";
+    retry.textContent = "Refresh the page";
+    retry.addEventListener("click", () => window.location.reload());
+    message.append(text, retry);
+    mapEl.replaceChildren(message);
+  };
+
   const loadMap = async () => {
-    const L = (await import("leaflet")).default;
+    // The map's CSS and script are fetched only now, not with the first page load.
+    const [leaflet] = await Promise.all([import("leaflet"), loadStylesheet(leafletCssUrl)]);
+    const L = leaflet.default;
     if (disposed) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -212,13 +256,16 @@ export function mountReachMap(): Cleanup {
 
   let observer: IntersectionObserver | null = null;
   if (typeof IntersectionObserver === "undefined") {
-    void loadMap();
+    loadMap().catch(showMapError);
   } else {
     observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           observer?.disconnect();
-          void loadMap();
+          loadMap().catch((error: unknown) => {
+            console.error("[plush] reach map failed to load", error);
+            showMapError();
+          });
         }
       },
       { rootMargin: "400px 0px" },

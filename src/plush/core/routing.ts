@@ -41,10 +41,40 @@ function pageExists(pageId: string) {
   return Boolean(document.getElementById(`page-${pageId}`));
 }
 
+/** The raw fragment, decoded. A malformed one (e.g. "#%E0") is treated as no fragment. */
+function readHash(): string {
+  try {
+    return decodeURIComponent(window.location.hash.replace(/^#\/?/, ""));
+  } catch {
+    return "";
+  }
+}
+
 /** The page named in the URL hash ("#about" → "about"), or null when the hash isn't a page. */
 function pageFromHash(): string | null {
-  const id = decodeURIComponent(window.location.hash.replace(/^#\/?/, ""));
+  const id = readHash();
   return id && pageExists(id) ? id : null;
+}
+
+/** Id of the page on screen right now ("home", "about", …). */
+function currentPage(): string {
+  return document.querySelector<HTMLElement>(".page.active")?.id.replace(/^page-/, "") ?? HOME;
+}
+
+/**
+ * Which page a history entry belongs to: the page in its hash, else the page
+ * recorded in its state (in-page fragments such as the skip link), else the
+ * page that contains the fragment's target. Null when none of those apply.
+ */
+function pageForEntry(state: unknown): string | null {
+  const fromHash = pageFromHash();
+  if (fromHash) return fromHash;
+  const recorded = (state as { page?: unknown } | null)?.page;
+  if (typeof recorded === "string" && pageExists(recorded)) return recorded;
+  const fragment = readHash();
+  if (!fragment) return HOME;
+  const owner = document.getElementById(fragment)?.closest<HTMLElement>(".page");
+  return owner ? owner.id.replace(/^page-/, "") : null;
 }
 
 export function navigate(pageId: string, options: { push?: boolean; focus?: boolean } = {}) {
@@ -93,16 +123,24 @@ export function mountRouting(): Cleanup {
     navigate(pageId, { push: true, focus: true });
   };
 
-  const onPopState = () => {
-    const page = pageFromHash();
-    // A non-page fragment (e.g. the "#site-main" skip link) is in-page
-    // navigation, not a route change; leave the current page alone.
-    if (!page && window.location.hash) return;
-    navigate(page ?? HOME, { focus: true });
+  const onPopState = (event: PopStateEvent) => {
+    const page = pageForEntry(event.state);
+    if (!page || page === currentPage()) return;
+    navigate(page, { focus: true });
+  };
+
+  // Following an in-page fragment (like the "#site-main" skip link) adds a
+  // history entry the router didn't create. Record which page was showing,
+  // so pressing Back to that entry later brings the right page back.
+  const onHashChange = () => {
+    if (pageFromHash()) return;
+    const state = window.history.state as Record<string, unknown> | null;
+    window.history.replaceState({ ...state, page: currentPage() }, "");
   };
 
   document.addEventListener("click", onClick);
   window.addEventListener("popstate", onPopState);
+  window.addEventListener("hashchange", onHashChange);
 
   // Deep links: frc11740.ca/#sponsors opens the sponsors page directly.
   const initial = pageFromHash();
@@ -117,5 +155,6 @@ export function mountRouting(): Cleanup {
     fadeObserver?.disconnect();
     document.removeEventListener("click", onClick);
     window.removeEventListener("popstate", onPopState);
+    window.removeEventListener("hashchange", onHashChange);
   };
 }

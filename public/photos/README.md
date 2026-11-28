@@ -5,8 +5,7 @@ portraits from `public/team/`. There are no build, robot or competition photos
 in the repo yet, so none are shown. Nothing on the site is a stock photo or a
 stand-in for a PLUSH member, robot or event.
 
-`home-1.jpg` … `home-8.jpg` in this folder are old gradient placeholders and are
-not used anywhere. Replace or delete them freely.
+This folder is where build, robot and event photos go once the team has them.
 
 ## Art direction (applies automatically)
 
