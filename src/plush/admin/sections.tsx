@@ -1,3 +1,5 @@
+import { Fragment, type ReactNode } from "react";
+
 import type { AdminDoc, Expense, Income, Item, Member, Order } from "@/plush/admin.functions";
 import {
   CONDITIONS,
@@ -14,7 +16,15 @@ import {
   RECURRENCE,
 } from "@/plush/admin-options";
 
-import { isBundleItem, itemRetailTotal, itemSavings, memberOwing, memberStatus } from "./calc";
+import {
+  isBundleItem,
+  itemRetailTotal,
+  itemSavings,
+  memberOwing,
+  memberStatus,
+  teamSavings,
+  teamSavingsByTeam,
+} from "./calc";
 import { mixedMoney, money, round2, todayIso, totalsByCurrency } from "./format";
 import { OrderImport } from "./OrderImport";
 import { RecordTab, type Field, type FormValues } from "./RecordTab";
@@ -257,6 +267,43 @@ export function ItemsTab({ doc, canEdit }: SectionProps) {
           },
         ]}
       />
+      <TeamSavingsCard doc={doc} />
+    </div>
+  );
+}
+
+/** How much each team we bought from saved us versus buying new. */
+function TeamSavingsCard({ doc }: { doc: AdminDoc }) {
+  const teams = teamSavingsByTeam(doc.items, doc.orders);
+  if (teams.length === 0) return null;
+  const total = teamSavings(doc.items, doc.orders);
+  return (
+    <div className="pa-card p-4">
+      <h3 className="pa-title">Saved by buying from other teams</h3>
+      <ul className="mt-2 space-y-2 text-sm">
+        {teams.map((t) => (
+          <li key={t.team} className="flex justify-between gap-3">
+            <div>
+              <div>{t.team}</div>
+              <div className="text-xs text-muted-foreground">
+                {t.items} {t.items === 1 ? "item" : "items"} · retail {mixedMoney(t.retail)} · paid{" "}
+                {mixedMoney(t.paid)}
+              </div>
+            </div>
+            <span className="tabular-nums text-green-700 dark:text-green-400">
+              {mixedMoney(t.saved)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {teams.length > 1 && (
+        <p className="mt-3 flex justify-between gap-3 border-t border-border pt-2 text-sm font-medium">
+          <span>Total saved</span>
+          <span className="tabular-nums text-green-700 dark:text-green-400">
+            {mixedMoney(total)}
+          </span>
+        </p>
+      )}
     </div>
   );
 }
@@ -555,7 +602,73 @@ const incomeFields: Field[] = [
   { key: "notes", label: "Notes", kind: "textarea" },
 ];
 
+/** Sponsorships plus the parts discounts other teams gave us, which count toward tiers. */
+function SponsorshipTotalCard({ doc }: { doc: AdminDoc }) {
+  const received = (type?: Income["type"]) =>
+    totalsByCurrency(
+      doc.income,
+      (r) => r.amount,
+      (r) => r.status === "Received" && (!type || r.type === type),
+    );
+  const sponsorships = received("Sponsorship");
+  const allReceived = received();
+  const teams = teamSavingsByTeam(doc.items, doc.orders).filter(
+    (t) => t.saved.CAD > 0 || t.saved.USD > 0,
+  );
+  const discounts = teamSavings(doc.items, doc.orders);
+  const plus = (a: { CAD: number; USD: number }, b: { CAD: number; USD: number }) => ({
+    CAD: round2(a.CAD + b.CAD),
+    USD: round2(a.USD + b.USD),
+  });
+  const row = (label: ReactNode, value: { CAD: number; USD: number }, className = "") => (
+    <li className={`flex justify-between gap-3 ${className}`}>
+      <span>{label}</span>
+      <span className="tabular-nums">{mixedMoney(value)}</span>
+    </li>
+  );
+  return (
+    <div className="pa-card p-4">
+      <h3 className="pa-title">Sponsorship total, including team discounts</h3>
+      <ul className="mt-2 space-y-1 text-sm">
+        {row("Sponsorships received", sponsorships)}
+        {teams.map((t) => (
+          <Fragment key={t.team}>
+            {row(
+              <>
+                {t.team} <span className="text-muted-foreground">parts discount</span>
+              </>,
+              t.saved,
+              "text-green-700 dark:text-green-400",
+            )}
+          </Fragment>
+        ))}
+        {row(
+          "Sponsorships including discounts",
+          plus(sponsorships, discounts),
+          "border-t border-border pt-2 font-medium",
+        )}
+        {row(
+          <span className="text-muted-foreground">
+            All funding received (grants too), including discounts
+          </span>,
+          plus(allReceived, discounts),
+          "text-muted-foreground",
+        )}
+      </ul>
+    </div>
+  );
+}
+
 export function IncomeTab({ doc, canEdit }: SectionProps) {
+  return (
+    <div className="space-y-4">
+      <IncomeTable doc={doc} canEdit={canEdit} />
+      <SponsorshipTotalCard doc={doc} />
+    </div>
+  );
+}
+
+function IncomeTable({ doc, canEdit }: SectionProps) {
   return (
     <RecordTab<Income>
       collection="income"

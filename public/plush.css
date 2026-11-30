@@ -2600,9 +2600,6 @@ html.dark .badge-next {
 .tier-bronze {
   --tier: #cf9466;
 }
-.tier-inkind {
-  --tier: var(--green);
-}
 .tier-amount {
   margin-top: 0.35rem;
   font-family: var(--f-mono);

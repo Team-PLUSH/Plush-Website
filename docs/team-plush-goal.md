@@ -86,11 +86,11 @@ Capital, leaving a trail of future engineers for years to come.
 - Small logo on website, robot, banner & team merch
 - Named recognition as Bronze Sponsor across all social media
 
-### In-Kind Sponsor — Tools, Parts, Build Space, Services
+### Parts, Discounts & Services
 
-Depending on the importance and value of in-kind sponsors, we'd love to communicate
-perks and benefits through email. Parts include: free build space, electronic tools,
-hardware parts, subscriptions, services, and many more.
+There is no separate in-kind tier. Donated or discounted tools, parts, build space,
+subscriptions and services count toward the tiers above at their dollar value: for a
+discount, the retail price minus what we paid.
 
 ## Team Plush Socials
 

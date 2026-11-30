@@ -41,6 +41,59 @@ export function teamSavings(items: Item[], orders: Order[]) {
   return { CAD: round2(out.CAD), USD: round2(out.USD) };
 }
 
+export type TeamSaving = {
+  team: string;
+  items: number;
+  retail: { CAD: number; USD: number };
+  paid: { CAD: number; USD: number };
+  saved: { CAD: number; USD: number };
+};
+
+/**
+ * teamSavings split by team, biggest saving first. Paid is the items' own
+ * prices plus that team's bundle orders.
+ */
+export function teamSavingsByTeam(items: Item[], orders: Order[]): TeamSaving[] {
+  const byKey = new Map<string, TeamSaving>();
+  const get = (name: string) => {
+    const key = name.trim().toLowerCase();
+    let t = byKey.get(key);
+    if (!t) {
+      t = {
+        team: name.trim(),
+        items: 0,
+        retail: { CAD: 0, USD: 0 },
+        paid: { CAD: 0, USD: 0 },
+        saved: { CAD: 0, USD: 0 },
+      };
+      byKey.set(key, t);
+    }
+    return t;
+  };
+  for (const i of items) {
+    if (i.source !== "team") continue;
+    const t = get(i.supplier);
+    t.items += 1;
+    t.retail[i.currency] += (i.retailPrice ?? 0) * i.quantity;
+    t.paid[i.currency] += i.total;
+  }
+  for (const o of orders) {
+    const t = byKey.get(o.supplier.trim().toLowerCase());
+    if (t) t.paid[o.currency] += o.total;
+  }
+  const out = [...byKey.values()].map((t) => {
+    const r = { CAD: round2(t.retail.CAD), USD: round2(t.retail.USD) };
+    const p = { CAD: round2(t.paid.CAD), USD: round2(t.paid.USD) };
+    return {
+      ...t,
+      retail: r,
+      paid: p,
+      saved: { CAD: round2(r.CAD - p.CAD), USD: round2(r.USD - p.USD) },
+    };
+  });
+  return out.sort((a, b) => b.saved.CAD + b.saved.USD - (a.saved.CAD + a.saved.USD));
+}
+
 /** Where a member stands on their fee. */
 export function memberStatus(m: Member): "Waived" | "Paid" | "Partial" | "Unpaid" {
   if (m.waived) return "Waived";
