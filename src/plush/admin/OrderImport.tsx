@@ -105,8 +105,19 @@ async function readFile(file: File): Promise<Review> {
   const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
 
   if (isPdf) {
-    const { readPdfLines } = await import("./intake/pdf");
-    const lines = await readPdfLines(file);
+    let lines: Awaited<ReturnType<typeof import("./intake/pdf").readPdfLines>>;
+    try {
+      const { readPdfLines } = await import("./intake/pdf");
+      lines = await readPdfLines(file);
+    } catch (error) {
+      // After a deploy, a page opened earlier asks for code files that no longer exist.
+      if (/dynamically imported module|importing a module script failed/i.test(String(error))) {
+        throw new Error(
+          "The site was updated since this page was opened. Reload the page, then pick the file again.",
+        );
+      }
+      throw error;
+    }
     if (lines.length === 0) {
       throw new Error(
         "This PDF has no text to read — it's probably a scan or photo. Use the vendor's emailed or downloaded invoice instead.",

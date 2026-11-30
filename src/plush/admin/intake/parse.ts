@@ -330,7 +330,9 @@ function makeDraft(raw: Raw, extraGuesses: Partial<Record<MappedField, true>> = 
 
   return {
     key: nextKey(),
-    include: item.trim() !== "",
+    // A row with only a part number (e.g. a WCP cart export) is still a part:
+    // keep it ticked so the empty name is outlined as needing a fix.
+    include: item.trim() !== "" || partNumber.trim() !== "",
     item: item.trim(),
     partNumber: partNumber.trim(),
     category: guessCategory(`${item} ${partNumber}`),
