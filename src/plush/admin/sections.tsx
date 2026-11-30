@@ -14,7 +14,7 @@ import {
   RECURRENCE,
 } from "@/plush/admin-options";
 
-import { isBundleItem, itemSavings, memberOwing, memberStatus } from "./calc";
+import { isBundleItem, itemRetailTotal, itemSavings, memberOwing, memberStatus } from "./calc";
 import { mixedMoney, money, round2, todayIso, totalsByCurrency } from "./format";
 import { OrderImport } from "./OrderImport";
 import { RecordTab, type Field, type FormValues } from "./RecordTab";
@@ -225,7 +225,12 @@ export function ItemsTab({ doc, canEdit }: SectionProps) {
             render: (i) =>
               i.source === "team" && i.retailPrice !== null ? (
                 <>
-                  <div>{money(i.retailPrice, i.currency)}</div>
+                  <div>{money(itemRetailTotal(i), i.currency)}</div>
+                  {i.quantity !== 1 && (
+                    <div className="text-xs text-muted-foreground">
+                      {money(i.retailPrice, i.currency)} each
+                    </div>
+                  )}
                   {isBundleItem(i) ? (
                     <div className="text-xs text-muted-foreground">part of a bundle</div>
                   ) : (

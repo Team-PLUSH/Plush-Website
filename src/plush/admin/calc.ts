@@ -15,6 +15,10 @@ export const itemSavings = (i: Item) =>
     ? round2((i.retailPrice - i.cost) * i.quantity)
     : 0;
 
+/** Retail value of the whole line (retail per unit × quantity); 0 if unknown. */
+export const itemRetailTotal = (i: Item) =>
+  i.retailPrice === null ? 0 : round2(i.retailPrice * i.quantity);
+
 /** Lower-cased names of the teams we bought items from. */
 export const teamSupplierSet = (items: Item[]) =>
   new Set(items.filter((i) => i.source === "team").map((i) => i.supplier.trim().toLowerCase()));
