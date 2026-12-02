@@ -4620,3 +4620,11 @@ html.dark .reach-map .leaflet-tile-pane {
     transform: none;
   }
 }
+
+/* Logos drawn in light colours (e.g. FRC 10015 Bubbles) need a dark tile to be visible */
+.logo-cell.logo-on-dark,
+.logo-cell.logo-on-dark:hover,
+html.dark .logo-cell.logo-on-dark,
+.sponsor-logo.logo-on-dark {
+  background: #1f2342;
+}
