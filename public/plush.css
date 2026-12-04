@@ -2793,6 +2793,9 @@ html.dark .badge-next {
   line-height: 1;
   color: var(--lav);
 }
+.footer-meta + .footer-meta {
+  margin-top: 0.35rem;
+}
 .footer-meta {
   margin-top: 1rem;
   font-family: var(--f-mono);
@@ -3353,6 +3356,24 @@ html.dark .smear {
   font-weight: 700;
   font-size: clamp(1.1rem, 1.6vw, 1.35rem);
   color: var(--ink-3);
+}
+.hero-subtagline-flag {
+  margin-top: 0.15rem;
+  color: var(--violet);
+}
+.hero-subtagline-flag .dot {
+  margin: 0 0.3em;
+}
+.hero-subtagline .seg {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .hero-subtagline .sep {
+    display: none;
+  }
+  .hero-subtagline .seg {
+    display: block;
+  }
 }
 .hero-subtagline .sep {
   color: var(--violet);

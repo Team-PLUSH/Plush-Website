@@ -17,9 +17,8 @@ export const SITE_URL = `${SITE_ORIGIN}/`;
 export const SITE_TITLE = "Team PLUSH | FRC 11005 Robotics Team in Ottawa, Ontario";
 
 export const SITE_DESCRIPTION =
-  "Team PLUSH (FRC 11005) is a student-run FIRST Robotics Competition team in Ottawa, " +
-  "Ontario building bold, pastel robots. Meet the crew, our robots, values, season " +
-  "schedule, and sponsors.";
+  "Team PLUSH (FRC 11005) is the first-ever Nepean community FIRST Robotics Competition " +
+  "team: student-run, in Ottawa, Ontario, building bold, pastel robots.";
 
 /** 1200x630 so X/Discord/LinkedIn render the large card, not a small thumbnail. */
 export const OG_IMAGE_URL = `${SITE_ORIGIN}/og-image.png`;
