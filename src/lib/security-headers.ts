@@ -15,7 +15,7 @@
 /** Headers that are safe to apply to *every* response, static or dynamic. */
 export const STATIC_SECURITY_HEADERS: Record<string, string> = {
   // Force HTTPS for two years, including subdomains, and allow preload-list
-  // inclusion. frc11740.ca is HTTPS-only via Vercel, so this is safe.
+  // inclusion. frc11005.ca is HTTPS-only via Vercel, so this is safe.
   "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
   // Never let a browser MIME-sniff a response into an executable type.
   "X-Content-Type-Options": "nosniff",

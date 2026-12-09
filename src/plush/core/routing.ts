@@ -142,7 +142,7 @@ export function mountRouting(): Cleanup {
   window.addEventListener("popstate", onPopState);
   window.addEventListener("hashchange", onHashChange);
 
-  // Deep links: frc11740.ca/#sponsors opens the sponsors page directly.
+  // Deep links: frc11005.ca/#sponsors opens the sponsors page directly.
   const initial = pageFromHash();
   if (initial && initial !== HOME) {
     navigate(initial);

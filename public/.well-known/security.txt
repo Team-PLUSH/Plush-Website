@@ -4,7 +4,7 @@
 Contact: mailto:teamplushrobotics@gmail.com
 Expires: 2027-08-28T00:00:00.000Z
 Preferred-Languages: en
-Canonical: https://frc11740.ca/.well-known/security.txt
+Canonical: https://www.frc11005.ca/.well-known/security.txt
 
 # This is a static marketing website. It stores no visitor accounts and no
 # personal data server-side. If you believe you have found a vulnerability,

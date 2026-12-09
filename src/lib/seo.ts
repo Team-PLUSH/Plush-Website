@@ -9,7 +9,7 @@
 //      relative path is unreliable in exactly the places previews matter.
 
 /** Canonical origin. No trailing slash — paths are appended. */
-export const SITE_ORIGIN = "https://frc11740.ca";
+export const SITE_ORIGIN = "https://www.frc11005.ca";
 
 /** Canonical address of the home page. */
 export const SITE_URL = `${SITE_ORIGIN}/`;
@@ -20,8 +20,11 @@ export const SITE_DESCRIPTION =
   "Team PLUSH (FRC 11005) is the first-ever Nepean community FIRST Robotics Competition " +
   "team: student-run, in Ottawa, Ontario, building bold, pastel robots.";
 
-/** 1200x630 so X/Discord/LinkedIn render the large card, not a small thumbnail. */
-export const OG_IMAGE_URL = `${SITE_ORIGIN}/og-image.png`;
+/**
+ * 1200x630 so X/Discord/LinkedIn render the large card, not a small thumbnail.
+ * Discord caches previews by image URL: bump ?v= whenever og-image.png changes.
+ */
+export const OG_IMAGE_URL = `${SITE_ORIGIN}/og-image.png?v=2`;
 
 const SOCIAL_PROFILES = [
   "https://instagram.com/frc11740",

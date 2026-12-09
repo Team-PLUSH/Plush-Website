@@ -104,7 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      // Declares frc11740.ca as the one address for this content, so the apex,
+      // Declares www.frc11005.ca as the one address for this content, so the apex,
       // www and trailing-slash variants can't split ranking signals.
       { rel: "canonical", href: SITE_URL },
       // Google only uses a search-result favicon that is square with a side
