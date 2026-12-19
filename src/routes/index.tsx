@@ -18,6 +18,8 @@ export const Route = createFileRoute("/")({
     ],
     links: [
       { rel: "stylesheet", href: "/plush.css" },
+      // Animation polish (page transitions, reveals, nav). After plush.css so it wins.
+      { rel: "stylesheet", href: "/plush-motion.css" },
       // Self-hosted webfonts — no third-party request, no fonts.googleapis.com.
       { rel: "stylesheet", href: "/fonts.css" },
       {

@@ -1,11 +1,16 @@
 import { useRouter } from "@tanstack/react-router";
 import type { GridApi } from "ag-grid-community";
-import { useCallback, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 
 import { mutateAdminData, type Collection, type MutationInput } from "@/plush/admin.functions";
 
 import { DataGrid, type GridColumn } from "./DataGrid";
 import { exportCsv } from "./grid-export";
+import { prefersReducedMotion } from "@/plush/core/view-transition";
+
+/** How long a deleted row takes to fade out, and how long "Saved" stays up. */
+const LEAVE_MS = 260;
+const NOTE_MS = 2400;
 import { todayIso } from "./format";
 
 // One admin section: a searchable, filterable AG Grid table with add / edit / delete.
@@ -110,6 +115,14 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [api, setApi] = useState<GridApi | null>(null);
+  // A row being deleted fades out first; a short note confirms each change.
+  const [leavingId, setLeavingId] = useState<string | null>(null);
+  const [note, setNote] = useState<{ text: string; at: number } | null>(null);
+  useEffect(() => {
+    if (!note) return;
+    const timer = window.setTimeout(() => setNote(null), NOTE_MS);
+    return () => window.clearTimeout(timer);
+  }, [note]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -120,6 +133,13 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
     return props.sort ? [...rows].sort(props.sort) : rows;
   }, [props, query, filterChoice]);
 
+  async function deleteRow(id: string) {
+    setLeavingId(id);
+    if (!prefersReducedMotion()) await new Promise((r) => window.setTimeout(r, LEAVE_MS));
+    await run({ op: "delete", collection: props.collection, id });
+    setLeavingId(null);
+  }
+
   async function run(payload: MutationInput) {
     setBusy(true);
     setError(null);
@@ -128,6 +148,10 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
       if (result.ok) {
         setEditing(null);
         setConfirmDelete(null);
+        setNote({
+          text: payload.op === "delete" ? "Deleted" : "Saved",
+          at: Date.now(),
+        });
         await router.invalidate();
         return;
       }
@@ -179,7 +203,7 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
           <button
             type="button"
             disabled={busy}
-            onClick={() => void run({ op: "delete", collection: props.collection, id: row.id })}
+            onClick={() => void deleteRow(row.id)}
             className="pa-link is-danger is-strong"
           >
             Confirm
@@ -254,7 +278,7 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
             </p>
           )}
           <div className="mt-4 flex gap-2">
-            <button type="submit" disabled={busy} className="pa-btn text-sm">
+            <button type="submit" disabled={busy} aria-busy={busy} className="pa-btn text-sm">
               {busy ? "Saving…" : "Save"}
             </button>
             <button
@@ -297,6 +321,11 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
         <span className="text-xs text-muted-foreground">
           {visible.length} of {props.rows.length}
         </span>
+        {note && (
+          <span key={note.at} className="pa-toast" role="status">
+            {note.text}
+          </span>
+        )}
         {api && visible.length > 0 && (
           <button
             type="button"
@@ -328,6 +357,7 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
             columns={props.columns}
             actions={props.canEdit ? actions : undefined}
             onApi={setApi}
+            leavingId={leavingId}
           />
         </div>
       )}

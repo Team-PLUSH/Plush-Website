@@ -5,14 +5,18 @@ import {
   ModuleRegistry,
   PaginationModule,
   PinnedRowModule,
+  RenderApiModule,
+  RowApiModule,
   RowAutoHeightModule,
+  RowStyleModule,
   staticCssTheme,
   type ColDef,
   type GridApi,
   type ICellRendererParams,
+  type RowClassParams,
 } from "ag-grid-community";
 import { AgGridReact } from "ag-grid-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { isTotal, type TotalRow } from "./grid-export";
 
@@ -25,7 +29,10 @@ ModuleRegistry.registerModules([
   ClientSideRowModelModule,
   PaginationModule,
   PinnedRowModule,
+  RenderApiModule,
+  RowApiModule,
   RowAutoHeightModule,
+  RowStyleModule,
   CellStyleModule,
   CsvExportModule,
 ]);
@@ -60,7 +67,12 @@ type Props<T extends { id: string }> = {
   actions?: (row: T) => ReactNode;
   label: string;
   onApi?: (api: GridApi | null) => void;
+  /** A row on its way out (being deleted): it fades before it's removed. */
+  leavingId?: string | null;
 };
+
+/** How long a just-added row stays highlighted. */
+const FRESH_MS = 1800;
 
 export function DataGrid<T extends { id: string }>({
   rows,
@@ -68,10 +80,62 @@ export function DataGrid<T extends { id: string }>({
   actions,
   label,
   onApi,
+  leavingId = null,
 }: Props<T>) {
   // AG Grid needs the browser: render it after hydration.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  // Rows that just appeared (added by you or a teammate) flash lavender, and a
+  // row being deleted fades out. Kept in refs so getRowClass stays the same
+  // function; the grid is asked to redraw the rows whose class changed.
+  const api = useRef<GridApi | null>(null);
+  const known = useRef<Set<string> | null>(null);
+  const fresh = useRef(new Set<string>());
+  const leaving = useRef<string | null>(null);
+  const timers = useRef(new Set<number>());
+  useEffect(() => {
+    const pending = timers.current;
+    return () => pending.forEach((t) => window.clearTimeout(t));
+  }, []);
+
+  useEffect(() => {
+    // Every row id this grid has shown, so rows coming back after a search or
+    // filter is cleared don't count as new.
+    const ids = rows.map((r) => r.id);
+    const before = known.current;
+    known.current = new Set([...(before ?? []), ...ids]);
+    if (!before) return; // first load: nothing is "new"
+    const added = ids.filter((id) => !before.has(id));
+    if (added.length === 0 || added.length > 20) return; // an import: don't flash everything
+    added.forEach((id) => fresh.current.add(id));
+    const timer = window.setTimeout(() => {
+      timers.current.delete(timer);
+      added.forEach((id) => fresh.current.delete(id));
+      redraw(api.current, added);
+    }, FRESH_MS);
+    timers.current.add(timer);
+  }, [rows]);
+
+  useEffect(() => {
+    const previous = leaving.current;
+    leaving.current = leavingId;
+    redraw(
+      api.current,
+      [previous, leavingId].filter((id): id is string => Boolean(id)),
+    );
+  }, [leavingId]);
+
+  const getRowClass = useMemo(
+    () => (p: RowClassParams<Row<T>>) => {
+      const id = p.data && !isTotal(p.data) ? p.data.id : null;
+      if (!id) return undefined;
+      if (id === leaving.current) return "pa-row-leaving";
+      if (fresh.current.has(id)) return "pa-row-new";
+      return undefined;
+    },
+    [],
+  );
 
   const columnDefs = useMemo<ColDef<Row<T>>[]>(() => {
     // The first column people see is the wide one, and carries the "Total" label.
@@ -117,7 +181,16 @@ export function DataGrid<T extends { id: string }>({
     [rows.length, columns],
   );
 
-  if (!mounted) return <div className="pa-grid-placeholder" aria-busy="true" />;
+  if (!mounted) {
+    return (
+      <div className="pa-grid-placeholder" aria-busy="true" aria-label={`Loading ${label}`}>
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
+    );
+  }
 
   return (
     <div className="pa-grid-wrap" role="region" aria-label={label}>
@@ -127,6 +200,7 @@ export function DataGrid<T extends { id: string }>({
         columnDefs={columnDefs}
         pinnedBottomRowData={pinned}
         getRowId={(p) => p.data.id}
+        getRowClass={getRowClass}
         defaultColDef={{ autoHeight: true, wrapText: true, resizable: true }}
         domLayout="autoHeight"
         pagination
@@ -134,9 +208,25 @@ export function DataGrid<T extends { id: string }>({
         paginationPageSizeSelector={[25, 50, 100]}
         enableCellTextSelection
         suppressDragLeaveHidesColumns
-        onGridReady={(e) => onApi?.(e.api)}
-        onGridPreDestroyed={() => onApi?.(null)}
+        onGridReady={(e) => {
+          api.current = e.api;
+          onApi?.(e.api);
+        }}
+        onGridPreDestroyed={() => {
+          api.current = null;
+          onApi?.(null);
+        }}
       />
     </div>
   );
+}
+
+/** Re-renders just these rows, so a changed row class takes effect. */
+function redraw(api: GridApi | null, ids: string[]) {
+  if (!api || ids.length === 0 || api.isDestroyed()) return;
+  const rowNodes = ids.flatMap((id) => {
+    const node = api.getRowNode(id);
+    return node ? [node] : [];
+  });
+  if (rowNodes.length > 0) api.redrawRows({ rowNodes });
 }

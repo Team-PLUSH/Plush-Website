@@ -1,4 +1,5 @@
 import type { Cleanup } from "../types";
+import { withViewTransition } from "./view-transition";
 
 const HOME = "home";
 
@@ -7,6 +8,9 @@ function prefersReducedMotion() {
 }
 
 let fadeObserver: IntersectionObserver | null = null;
+
+/** Most steps in a reveal stagger, so a long list doesn't keep people waiting. */
+const MAX_STAGGER = 7;
 
 function triggerPageFades(page: HTMLElement) {
   fadeObserver?.disconnect();
@@ -19,16 +23,22 @@ function triggerPageFades(page: HTMLElement) {
 
   fades.forEach((el) => {
     el.classList.remove("in");
+    el.style.removeProperty("--fade-i");
     void el.offsetWidth;
   });
 
   fadeObserver = new IntersectionObserver(
     (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in");
-          fadeObserver?.unobserve(entry.target);
-        }
+      // Everything that comes into view together rises in one after another,
+      // in reading order (top to bottom, then left to right).
+      const arriving = entries
+        .filter((entry) => entry.isIntersecting)
+        .map((entry) => ({ el: entry.target as HTMLElement, box: entry.boundingClientRect }))
+        .sort((a, b) => a.box.top - b.box.top || a.box.left - b.box.left);
+      arriving.forEach(({ el }, i) => {
+        el.style.setProperty("--fade-i", String(Math.min(i, MAX_STAGGER)));
+        el.classList.add("in");
+        fadeObserver?.unobserve(el);
       });
     },
     { threshold: 0.08, rootMargin: "0px 0px -40px 0px" },
@@ -77,10 +87,35 @@ function pageForEntry(state: unknown): string | null {
   return owner ? owner.id.replace(/^page-/, "") : null;
 }
 
-export function navigate(pageId: string, options: { push?: boolean; focus?: boolean } = {}) {
+export function navigate(
+  pageId: string,
+  options: { push?: boolean; focus?: boolean; animate?: boolean } = {},
+) {
   const target = document.getElementById(`page-${pageId}`);
   if (!target) return;
 
+  // Page changes the visitor asked for cross-fade as a view transition; the
+  // page's own CSS entrance is turned off then so the two don't stack.
+  // (withViewTransition applies the change directly when it can't animate.)
+  let transition: ReturnType<typeof withViewTransition> = null;
+  if (options.animate)
+    transition = withViewTransition(() => showPage(target, pageId, options), "page");
+  else showPage(target, pageId, options);
+
+  // Move focus to the new content so keyboard and screen-reader users land on
+  // the page they just opened, not on the link they clicked in the old one.
+  if (options.focus) {
+    const focusMain = () => document.getElementById("site-main")?.focus({ preventScroll: true });
+    if (transition) void transition.finished.finally(focusMain);
+    else focusMain();
+  }
+}
+
+function showPage(
+  target: HTMLElement,
+  pageId: string,
+  options: { push?: boolean; animate?: boolean },
+) {
   document
     .querySelectorAll<HTMLElement>(".page")
     .forEach((page) => page.classList.remove("active"));
@@ -91,6 +126,10 @@ export function navigate(pageId: string, options: { push?: boolean; focus?: bool
     else link.removeAttribute("aria-current");
   });
 
+  target.classList.toggle(
+    "no-enter",
+    Boolean(options.animate) && document.documentElement.dataset.vt === "page",
+  );
   target.classList.add("active");
 
   if (options.push) {
@@ -102,12 +141,6 @@ export function navigate(pageId: string, options: { push?: boolean; focus?: bool
 
   window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   triggerPageFades(target);
-
-  // Move focus to the new content so keyboard and screen-reader users land on
-  // the page they just opened, not on the link they clicked in the old one.
-  if (options.focus) {
-    document.getElementById("site-main")?.focus({ preventScroll: true });
-  }
 }
 
 export function mountRouting(): Cleanup {
@@ -120,13 +153,13 @@ export function mountRouting(): Cleanup {
     if (!pageId || !pageExists(pageId)) return;
 
     event.preventDefault();
-    navigate(pageId, { push: true, focus: true });
+    navigate(pageId, { push: true, focus: true, animate: true });
   };
 
   const onPopState = (event: PopStateEvent) => {
     const page = pageForEntry(event.state);
     if (!page || page === currentPage()) return;
-    navigate(page, { focus: true });
+    navigate(page, { focus: true, animate: true });
   };
 
   // Following an in-page fragment (like the "#site-main" skip link) adds a
