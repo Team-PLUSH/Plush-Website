@@ -1,0 +1,202 @@
+/* ═══════════════════════════════════════
+   TEAM PLUSH — motion polish for the homepage
+   Loaded after plush.css. Pairs with src/plush/enhancements/motion.ts,
+   src/plush/core/routing.ts (staggered reveals, page transitions) and
+   src/plush/core/view-transition.ts (theme switch).
+   Everything is switched off for prefers-reduced-motion at the bottom.
+   ═══════════════════════════════════════ */
+
+/* ── staggered reveals ──
+   The router numbers everything that scrolls into view together (--fade-i),
+   so a row of cards rises in one after another. */
+.fade {
+  transition-delay: calc(var(--fade-i, 0) * 70ms);
+}
+/* Cards and people get a little spring as they land. */
+.person.fade,
+.founder.fade,
+.mentor.fade,
+.pillar.fade,
+.value.fade,
+.subteam.fade,
+.callout.fade {
+  transform: translateY(26px) scale(0.97);
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.85s var(--ease-spring);
+  transition-delay: calc(var(--fade-i, 0) * 70ms);
+}
+.person.fade.in,
+.founder.fade.in,
+.mentor.fade.in,
+.pillar.fade.in,
+.value.fade.in,
+.subteam.fade.in,
+.callout.fade.in {
+  transform: none;
+}
+
+/* ── page changes ──
+   Clicking a nav link cross-fades the page as a view transition: the old
+   page drifts up and out, the new one rises in. The nav bar is its own
+   layer so it stays put, and the underline slides to the new link. */
+.site-topbar {
+  view-transition-name: site-topbar;
+}
+.nav-indicator {
+  view-transition-name: nav-indicator;
+}
+html[data-vt="page"]::view-transition-old(root) {
+  animation: plush-vt-out 0.22s var(--ease) both;
+}
+html[data-vt="page"]::view-transition-new(root) {
+  animation: plush-vt-in 0.45s var(--ease) 0.06s both;
+}
+html[data-vt="page"]::view-transition-group(nav-indicator) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-spring);
+}
+@keyframes plush-vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes plush-vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+/* The page's own CSS entrance is skipped when a view transition did the job. */
+.page.active.no-enter {
+  animation: none;
+}
+
+/* ── theme switch ──
+   The new theme spreads out in a circle from the moon/sun button (the
+   circle itself is drawn by view-transition.ts). */
+html[data-vt="theme"]::view-transition-old(root),
+html[data-vt="theme"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-vt="theme"]::view-transition-group(site-topbar),
+html[data-vt="theme"]::view-transition-group(nav-indicator) {
+  animation: none;
+}
+html[data-vt="theme"] .site-topbar,
+html[data-vt="theme"] .nav-indicator {
+  view-transition-name: none;
+}
+
+/* ── nav ── */
+.site-topbar {
+  transition:
+    background-color 0.35s,
+    box-shadow 0.35s var(--ease);
+}
+.site-topbar.is-scrolled {
+  box-shadow: 0 14px 30px -24px rgba(23, 19, 31, 0.55);
+}
+@media (min-width: 1081px) {
+  .site-topbar nav {
+    position: relative;
+  }
+  /* One underline that slides between links, instead of each link drawing its own. */
+  .nav-indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--w, 0);
+    height: 2px;
+    border-radius: 2px;
+    background: var(--violet);
+    transform: translate(var(--x, 0), var(--y, 0));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.5s var(--ease-spring),
+      width 0.5s var(--ease-spring),
+      opacity 0.25s;
+  }
+  .nav-indicator.is-on {
+    opacity: 1;
+  }
+  .nav-indicator:not(.is-on) {
+    transition: none;
+  }
+  html[data-vt] .nav-indicator {
+    transition: none;
+  }
+  .nav-links.has-indicator a.active::after {
+    transform: scaleX(0);
+  }
+}
+@media (max-width: 1080px) {
+  .nav-indicator {
+    display: none;
+  }
+}
+
+/* ── buttons ── */
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -16px rgba(23, 19, 31, 0.6);
+}
+.btn:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
+  transition-duration: 0.08s;
+}
+.theme-toggle {
+  transition:
+    transform 0.35s var(--ease-spring),
+    box-shadow 0.2s;
+}
+.theme-toggle:hover {
+  transform: translate(-1px, -1px) rotate(-14deg);
+  box-shadow: 3px 3px 0 var(--shadow-c);
+}
+.theme-toggle:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 var(--shadow-c);
+}
+
+/* ── photos fade in as they load ── */
+img.img-pending {
+  opacity: 0;
+}
+img[loading="lazy"] {
+  transition: opacity 0.6s var(--ease);
+}
+
+/* ── reduced motion: everything above off ── */
+@media (prefers-reduced-motion: reduce) {
+  .fade,
+  .person.fade,
+  .founder.fade,
+  .mentor.fade,
+  .pillar.fade,
+  .value.fade,
+  .subteam.fade,
+  .callout.fade {
+    transition: none;
+    transform: none;
+  }
+  .site-topbar,
+  .nav-indicator,
+  .btn,
+  .theme-toggle,
+  img[loading="lazy"] {
+    transition: none;
+  }
+  .btn:hover,
+  .btn:active,
+  .theme-toggle:hover {
+    transform: none;
+  }
+  img.img-pending {
+    opacity: 1;
+  }
+}

@@ -14,7 +14,8 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import {
   adminLogout,
@@ -28,6 +29,7 @@ import { AccountsPanel, ActivityPanel, ChangePasswordForm } from "@/plush/admin/
 import { BrandMark } from "@/plush/admin/Brand";
 import { ImportPanel, LoginForm, Overview } from "@/plush/admin/Panels";
 import { todayIso } from "@/plush/admin/format";
+import { centreOf, switchThemeWithReveal } from "@/plush/core/view-transition";
 import { earliestUsdDate, hasUsd, rateOn, toCad } from "@/plush/admin/fx";
 import { ExpensesTab, IncomeTab, ItemsTab, MembersTab, OrdersTab } from "@/plush/admin/sections";
 
@@ -158,12 +160,15 @@ function Dashboard({ data }: { data: Extract<AdminResult, { status: "ok" }> }) {
     accounts: accounts?.length,
   };
   const groups = [...new Set(tabs.map((t) => t.group))];
+  const navRef = useRef<HTMLElement>(null);
+  const indicator = useNavIndicator(navRef, tab);
 
   return (
     <div className="pa-shell">
       <aside className="pa-sidebar">
         <BrandMark />
-        <nav aria-label="Admin sections" className="pa-nav">
+        <nav ref={navRef} aria-label="Admin sections" className="pa-nav">
+          <span className="pa-nav-indicator" aria-hidden="true" ref={indicator} />
           {groups.map((g) => (
             <div key={g} className="pa-nav-group">
               <div className="pa-nav-heading">{g}</div>
@@ -182,7 +187,10 @@ function Dashboard({ data }: { data: Extract<AdminResult, { status: "ok" }> }) {
                       <Icon aria-hidden="true" size={16} strokeWidth={1.75} />
                       <span className="flex-1 text-left">{t.label}</span>
                       {counts[t.id] !== undefined && (
-                        <span className="pa-count">{counts[t.id]}</span>
+                        // Keyed by the number, so it pops when a record is added or removed.
+                        <span key={counts[t.id]} className="pa-count">
+                          {counts[t.id]}
+                        </span>
                       )}
                     </button>
                   );
@@ -287,7 +295,8 @@ function Dashboard({ data }: { data: Extract<AdminResult, { status: "ok" }> }) {
             </p>
           )}
 
-          <div role="region" aria-label={current.label}>
+          {/* Keyed by section, so each one fades in when you switch to it. */}
+          <div key={tab} role="region" aria-label={current.label} className="pa-enter">
             {tab === "overview" && <Overview doc={view} />}
             {tab === "items" && <ItemsTab doc={view} canEdit={canEdit} />}
             {tab === "orders" && <OrdersTab doc={view} canEdit={canEdit} />}
@@ -323,10 +332,15 @@ function ThemeToggle() {
     setDark(saved);
   }, []);
 
+  const button = useRef<HTMLButtonElement>(null);
+
   function toggle() {
     const next = !dark;
-    document.documentElement.classList.toggle("dark", next);
-    setDark(next);
+    // The new theme spreads out in a circle from this button, as on the homepage.
+    switchThemeWithReveal(() => {
+      document.documentElement.classList.toggle("dark", next);
+      flushSync(() => setDark(next));
+    }, centreOf(button.current));
     try {
       localStorage.setItem(THEME_KEY, next ? "dark" : "light");
     } catch {
@@ -337,6 +351,7 @@ function ThemeToggle() {
   const Icon = dark ? Sun : Moon;
   return (
     <button
+      ref={button}
       type="button"
       onClick={toggle}
       className="pa-icon-btn"
@@ -346,6 +361,36 @@ function ThemeToggle() {
       <Icon aria-hidden="true" size={16} strokeWidth={1.75} />
     </button>
   );
+}
+
+/**
+ * The highlight behind the current sidebar item, which slides to the new
+ * item when you switch sections. Returns a ref for the highlight element.
+ */
+function useNavIndicator(navRef: React.RefObject<HTMLElement | null>, tab: string) {
+  const bar = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const nav = navRef.current;
+      const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!nav || !active || !bar.current) return;
+      const style = bar.current.style;
+      style.setProperty("--x", `${active.offsetLeft}px`);
+      style.setProperty("--y", `${active.offsetTop}px`);
+      style.setProperty("--w", `${active.offsetWidth}px`);
+      style.setProperty("--h", `${active.offsetHeight}px`);
+      if (!bar.current.classList.contains("is-on")) {
+        // First placement: jump straight there (the CSS has no transition until
+        // .is-on), then only fade in. Later switches slide.
+        void bar.current.offsetWidth;
+        bar.current.classList.add("is-on");
+      }
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [navRef, tab]);
+  return bar;
 }
 
 const CAD_VIEW_KEY = "plush-admin:cad-view";

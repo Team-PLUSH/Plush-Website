@@ -708,3 +708,306 @@ html.dark .plush-admin .pa-grid {
     transition: none !important;
   }
 }
+
+/* ═══════════════════════════════════════
+   Motion. Pairs with src/plush/admin/motion.tsx, DataGrid.tsx, RecordTab.tsx
+   and the admin route (sidebar highlight, theme switch). Medium-lively:
+   short, with a little spring on small things. All off for reduced motion.
+   ═══════════════════════════════════════ */
+.plush-admin {
+  --pa-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --pa-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* Switching sections: the new one rises in. */
+.plush-admin .pa-enter {
+  animation: pa-rise 0.38s var(--pa-ease) both;
+}
+@keyframes pa-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Overview cards rise in one after another. */
+.plush-admin .pa-stagger > * {
+  animation: pa-rise 0.5s var(--pa-ease) both;
+}
+.plush-admin .pa-stagger > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.plush-admin .pa-stagger > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.plush-admin .pa-stagger > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.plush-admin .pa-stagger > :nth-child(5) {
+  animation-delay: 240ms;
+}
+.plush-admin .pa-stagger.is-late > * {
+  animation-delay: 200ms;
+}
+.plush-admin .pa-stagger.is-late > :nth-child(2) {
+  animation-delay: 260ms;
+}
+.plush-admin .pa-stagger.is-late > :nth-child(3) {
+  animation-delay: 320ms;
+}
+.plush-admin .pa-stagger.is-late > :nth-child(4) {
+  animation-delay: 380ms;
+}
+.plush-admin .pa-stagger.is-late > :nth-child(5) {
+  animation-delay: 440ms;
+}
+.plush-admin .pa-stat {
+  transition:
+    transform 0.3s var(--pa-spring),
+    box-shadow 0.3s;
+}
+.plush-admin .pa-stat:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--pa-shadow-lg);
+}
+
+/* Sidebar: one highlight that slides to the current section. */
+.plush-admin .pa-nav {
+  position: relative;
+}
+.plush-admin .pa-nav-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w, 0);
+  height: var(--h, 0);
+  border-radius: 999px;
+  background: var(--pa-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pa-lav) 70%, transparent);
+  transform: translate(var(--x, 0), var(--y, 0));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.45s var(--pa-spring),
+    width 0.45s var(--pa-spring),
+    height 0.45s var(--pa-spring),
+    opacity 0.2s;
+}
+.plush-admin .pa-nav-indicator.is-on {
+  opacity: 1;
+}
+.plush-admin .pa-nav-indicator:not(.is-on) {
+  transition: none;
+}
+.plush-admin .pa-nav-item {
+  position: relative; /* above the highlight */
+}
+.plush-admin .pa-nav-indicator.is-on ~ .pa-nav-group .pa-nav-item[aria-current="page"] {
+  background: transparent;
+  box-shadow: none;
+}
+.plush-admin .pa-nav-item svg {
+  transition: transform 0.3s var(--pa-spring);
+}
+.plush-admin .pa-nav-item:hover svg {
+  transform: scale(1.12) rotate(-6deg);
+}
+/* A sidebar count pops when it changes. */
+.plush-admin .pa-count {
+  display: inline-block;
+  animation: pa-pop 0.4s var(--pa-spring);
+}
+@keyframes pa-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* Buttons: a small lift, and a press. */
+.plush-admin .pa-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.plush-admin .pa-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+  transition-duration: 0.08s;
+}
+/* Busy (saving, signing in): a small spinner after the label. */
+.plush-admin .pa-btn[aria-busy="true"]::after {
+  content: "";
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: pa-spin 0.7s linear infinite;
+}
+@keyframes pa-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Add / edit forms open with a little drop. */
+.plush-admin .pa-card.pa-form {
+  animation: pa-drop 0.32s var(--pa-spring) both;
+  transform-origin: top center;
+}
+@keyframes pa-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+}
+
+/* "Saved" / "Deleted": pops in, then fades away. */
+.plush-admin .pa-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #dcefe3;
+  color: #1f4d36;
+  font-family: var(--pa-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  animation: pa-toast 2.4s var(--pa-ease) both;
+}
+.plush-admin .pa-toast::before {
+  content: "✓";
+}
+html.dark .plush-admin .pa-toast {
+  background: #0f1e18;
+  color: #93d3ab;
+}
+@keyframes pa-toast {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.9);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Grid rows: new ones flash lavender, deleted ones fade out. */
+.plush-admin .pa-grid .ag-row.pa-row-new {
+  animation: pa-row-new 1.8s var(--pa-ease);
+}
+@keyframes pa-row-new {
+  0%,
+  35% {
+    background-color: color-mix(in srgb, var(--pa-lav) 40%, transparent);
+  }
+}
+.plush-admin .pa-grid .ag-row.pa-row-leaving {
+  opacity: 0;
+  transition: opacity 0.26s var(--pa-ease);
+}
+
+/* Loading: soft shimmering bars instead of an empty box. */
+.plush-admin .pa-grid-placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.25rem;
+  height: auto;
+  min-height: 220px;
+}
+.plush-admin .pa-grid-placeholder span {
+  height: 0.9rem;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--pa-lav) 35%, transparent) 50%,
+        transparent 100%
+      )
+      0 0 / 200% 100%,
+    var(--pa-surface-2);
+  animation: pa-shimmer 1.3s linear infinite;
+}
+.plush-admin .pa-grid-placeholder span:nth-child(2) {
+  width: 85%;
+}
+.plush-admin .pa-grid-placeholder span:nth-child(3) {
+  width: 92%;
+}
+.plush-admin .pa-grid-placeholder span:nth-child(4) {
+  width: 70%;
+}
+@keyframes pa-shimmer {
+  from {
+    background-position:
+      100% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      -100% 0,
+      0 0;
+  }
+}
+
+/* Sign-in: the card rises in, and shakes on a wrong password. */
+.plush-admin .pa-auth-card {
+  animation: pa-card-in 0.55s var(--pa-spring) both;
+}
+@keyframes pa-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+.plush-admin .pa-auth-card.is-shaking {
+  animation: pa-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes pa-shake {
+  15%,
+  85% {
+    transform: translateX(-2px);
+  }
+  30%,
+  70% {
+    transform: translateX(5px);
+  }
+  45%,
+  55% {
+    transform: translateX(-7px);
+  }
+}
+
+/* Theme switch: the new theme spreads out in a circle from the button
+   (drawn by src/plush/core/view-transition.ts). */
+html[data-vt="theme"]::view-transition-old(root),
+html[data-vt="theme"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plush-admin *,
+  .plush-admin *::before,
+  .plush-admin *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+  }
+  .plush-admin .pa-btn:hover:not(:disabled),
+  .plush-admin .pa-btn:active:not(:disabled),
+  .plush-admin .pa-stat:hover,
+  .plush-admin .pa-nav-item:hover svg {
+    transform: none;
+  }
+  .plush-admin .pa-btn[aria-busy="true"]::after {
+    animation: pa-spin 1.5s linear infinite !important;
+  }
+}

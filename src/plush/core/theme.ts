@@ -1,4 +1,5 @@
 import type { Cleanup } from "../types";
+import { centreOf, switchThemeWithReveal } from "./view-transition";
 
 const STORAGE_KEY = "plush-theme";
 
@@ -13,7 +14,12 @@ export function mountTheme(): Cleanup {
 
   if (!themeBtn) return () => {};
 
-  const onToggle = () => applyTheme(!document.documentElement.classList.contains("dark"));
+  // The new theme spreads out in a circle from the button.
+  const onToggle = () =>
+    switchThemeWithReveal(
+      () => applyTheme(!document.documentElement.classList.contains("dark")),
+      centreOf(themeBtn),
+    );
   themeBtn.addEventListener("click", onToggle);
   return () => themeBtn.removeEventListener("click", onToggle);
 }

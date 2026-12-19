@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import {
   adminLogin,
@@ -10,6 +10,7 @@ import {
 import { EXPENSE_CATEGORIES } from "@/plush/admin-options";
 
 import { BrandMark } from "./Brand";
+import { CountUp } from "./motion";
 import { mixedMoney, money, round2, todayIso, totalsByCurrency, type Currency } from "./format";
 import { memberOwing, teamSavings, teamSupplierSet } from "./calc";
 
@@ -22,7 +23,7 @@ function Stat({
   tone,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   sub?: ReactNode;
   tone?: "blue" | "purple" | "green";
 }) {
@@ -157,11 +158,11 @@ export function Overview({ doc }: { doc: AdminDoc }) {
       {currencies.map((c) => (
         <div key={c}>
           {currencies.length > 1 && <h2 className="pa-section-label mb-2">{c}</h2>}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="pa-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat
               tone="green"
               label="Money in"
-              value={money(moneyIn[c], c)}
+              value={<CountUp value={moneyIn[c]} format={(n) => money(n, c)} />}
               sub={
                 c === "CAD"
                   ? `${money(received.CAD)} grants & sponsors · ${money(fees)} member fees`
@@ -171,16 +172,24 @@ export function Overview({ doc }: { doc: AdminDoc }) {
             <Stat
               tone="blue"
               label="Money out"
-              value={money(moneyOut[c], c)}
+              value={<CountUp value={moneyOut[c]} format={(n) => money(n, c)} />}
               sub={`${money(storeOrders[c], c)} store orders · ${money(fromTeams[c], c)} from teams · ${money(expenses[c], c)} expenses`}
             />
-            <Stat tone="purple" label="Net" value={money(net[c], c)} sub="money in − money out" />
-            <Stat label="Pledged, not received" value={money(pledged[c], c)} />
+            <Stat
+              tone="purple"
+              label="Net"
+              value={<CountUp value={net[c]} format={(n) => money(n, c)} />}
+              sub="money in − money out"
+            />
+            <Stat
+              label="Pledged, not received"
+              value={<CountUp value={pledged[c]} format={(n) => money(n, c)} />}
+            />
           </div>
         </div>
       ))}
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="pa-stagger is-late grid items-start gap-4 lg:grid-cols-2">
         <Card title={`Membership fees still owed (${owing.length})`}>
           {owing.length === 0 ? (
             <p className="text-muted-foreground">Everyone is paid up.</p>
@@ -473,6 +482,16 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  /** Shakes the card; restarting the animation so it plays on every failed attempt. */
+  function shake() {
+    const form = formRef.current;
+    if (!form) return;
+    form.classList.remove("is-shaking");
+    void form.offsetWidth;
+    form.classList.add("is-shaking");
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -485,6 +504,7 @@ export function LoginForm() {
         await router.invalidate();
       } else {
         setError(LOGIN_MESSAGES[result.reason]);
+        shake();
       }
     } catch {
       setError("Something went wrong. Try again.");
@@ -494,7 +514,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="pa-auth-card">
+    <form ref={formRef} onSubmit={onSubmit} className="pa-auth-card">
       <BrandMark />
       <p className="pa-kicker mt-8">FRC 11005 · Team admin</p>
       <h1 className="pa-auth-title">Sign in</h1>
@@ -534,6 +554,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={busy || password === "" || username.trim() === ""}
+        aria-busy={busy}
         className="pa-btn mt-6 w-full justify-center py-2.5 text-sm"
       >
         {busy ? "Signing in…" : "Sign in"}

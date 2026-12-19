@@ -2,6 +2,7 @@ import type { Cleanup } from "../types";
 import { mountCardTilt } from "./card-tilt";
 import { mountHeroParallax } from "./hero-parallax";
 import { mountKonami } from "./konami";
+import { mountMotion } from "./motion";
 import { mountPatInteractions } from "./pat";
 import { mountRipples } from "./ripples";
 import { mountSparkleTrail } from "./sparkle-trail";
@@ -19,6 +20,7 @@ export function initPlushEnhancements(): Cleanup {
     mountPatInteractions(),
     mountTrackRoadmap(),
     mountStickerChat(),
+    mountMotion(),
   ];
 
   return () => cleanups.forEach((cleanup) => cleanup());
