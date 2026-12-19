@@ -1,9 +1,14 @@
 import { useRouter } from "@tanstack/react-router";
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import type { GridApi } from "ag-grid-community";
+import { useCallback, useMemo, useState, type FormEvent, type ReactNode } from "react";
 
 import { mutateAdminData, type Collection, type MutationInput } from "@/plush/admin.functions";
 
-// One admin section: a searchable, filterable table with add / edit / delete.
+import { DataGrid, type GridColumn } from "./DataGrid";
+import { exportCsv } from "./grid-export";
+import { todayIso } from "./format";
+
+// One admin section: a searchable, filterable AG Grid table with add / edit / delete.
 // Each section (items, orders, ...) describes its form fields and columns, and
 // this component does the rest.
 
@@ -24,13 +29,7 @@ export type Field = {
   wide?: boolean;
 };
 
-export type Column<T> = {
-  label: string;
-  render: (row: T) => ReactNode;
-  align?: "right";
-  /** Footer total for this column, worked out over the visible (filtered) rows. */
-  total?: (rows: T[]) => ReactNode;
-};
+export type Column<T> = GridColumn<T>;
 
 export type Filter<T> = {
   label: string;
@@ -110,6 +109,7 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [api, setApi] = useState<GridApi | null>(null);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -159,6 +159,46 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
     });
   }
 
+  const actions = useCallback(
+    (row: T) => (
+      <div className="flex justify-end gap-1">
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            setEditing({
+              id: row.id,
+              values: toFormValues(row as Record<string, unknown>, props.fields),
+            });
+          }}
+          className="pa-link"
+        >
+          Edit
+        </button>
+        {confirmDelete === row.id ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void run({ op: "delete", collection: props.collection, id: row.id })}
+            className="pa-link is-danger is-strong"
+          >
+            Confirm
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(row.id)}
+            className="pa-link is-danger"
+          >
+            Delete
+          </button>
+        )}
+      </div>
+    ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [confirmDelete, busy, props.fields, props.collection],
+  );
+
   return (
     <section>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -185,7 +225,7 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
       {editing && (
         <form
           onSubmit={onSubmit}
-          className="pa-card is-purple mt-4 p-4"
+          className="pa-card pa-form mt-4 p-5"
           aria-label={editing.id ? `Edit ${props.noun}` : `Add ${props.noun}`}
         >
           <h3 className="pa-title">{editing.id ? `Edit ${props.noun}` : `New ${props.noun}`}</h3>
@@ -235,7 +275,7 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
           aria-label={`Search ${props.title}`}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-56 px-3 py-1.5 text-sm"
+          className="pa-search w-64 px-3 py-1.5 text-sm"
         />
         {(props.filters ?? []).map((f, i) => (
           <select
@@ -257,6 +297,17 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
         <span className="text-xs text-muted-foreground">
           {visible.length} of {props.rows.length}
         </span>
+        {api && visible.length > 0 && (
+          <button
+            type="button"
+            onClick={() =>
+              exportCsv(api, props.columns, `plush-${props.collection}-${todayIso()}.csv`)
+            }
+            className="pa-btn is-light ml-auto text-sm"
+          >
+            Export CSV
+          </button>
+        )}
       </div>
 
       {!editing && error && (
@@ -265,105 +316,21 @@ export function RecordTab<T extends { id: string }>(props: Props<T>) {
         </p>
       )}
 
-      <div className="pa-card pa-table mt-3 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="text-left">
-            <tr>
-              {props.columns.map((c) => (
-                <th
-                  key={c.label}
-                  className={`whitespace-nowrap px-3 py-2 font-medium ${c.align === "right" ? "text-right" : ""}`}
-                >
-                  {c.label}
-                </th>
-              ))}
-              {props.canEdit && (
-                <th className="px-3 py-2">
-                  <span className="sr-only">Actions</span>
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((row) => (
-              <tr key={row.id} className="border-t border-border align-top">
-                {props.columns.map((c) => (
-                  <td
-                    key={c.label}
-                    className={`px-3 py-2 ${c.align === "right" ? "text-right tabular-nums" : ""}`}
-                  >
-                    {c.render(row)}
-                  </td>
-                ))}
-                {props.canEdit && (
-                  <td className="whitespace-nowrap px-3 py-2 text-right">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setError(null);
-                        setEditing({
-                          id: row.id,
-                          values: toFormValues(row as Record<string, unknown>, props.fields),
-                        });
-                      }}
-                      className="rounded px-2 py-1 text-xs hover:bg-accent"
-                    >
-                      Edit
-                    </button>
-                    {confirmDelete === row.id ? (
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() =>
-                          void run({ op: "delete", collection: props.collection, id: row.id })
-                        }
-                        className="pa-btn is-danger px-2 py-0.5 text-xs"
-                      >
-                        Confirm delete
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDelete(row.id)}
-                        className="rounded px-2 py-1 text-xs text-destructive hover:bg-accent"
-                      >
-                        Delete
-                      </button>
-                    )}
-                  </td>
-                )}
-              </tr>
-            ))}
-            {visible.length === 0 && (
-              <tr>
-                <td
-                  colSpan={props.columns.length + (props.canEdit ? 1 : 0)}
-                  className="px-3 py-6 text-center text-muted-foreground"
-                >
-                  {props.rows.length === 0
-                    ? `No ${props.title.toLowerCase()} yet.`
-                    : "Nothing matches."}
-                </td>
-              </tr>
-            )}
-          </tbody>
-          {visible.length > 0 && props.columns.some((c) => c.total) && (
-            <tfoot>
-              <tr className="border-t-2 border-border font-medium">
-                {props.columns.map((c, i) => (
-                  <td
-                    key={c.label}
-                    className={`px-3 py-2 ${c.align === "right" ? "text-right tabular-nums" : ""}`}
-                  >
-                    {i === 0 ? "Total" : c.total ? c.total(visible) : null}
-                  </td>
-                ))}
-                {props.canEdit && <td className="px-3 py-2" />}
-              </tr>
-            </tfoot>
-          )}
-        </table>
-      </div>
+      {props.rows.length > 0 && visible.length === 0 ? (
+        <div className="pa-empty mt-3">Nothing matches your search or filters.</div>
+      ) : props.rows.length === 0 ? (
+        <div className="pa-empty mt-3">No {props.title.toLowerCase()} yet.</div>
+      ) : (
+        <div className="mt-3">
+          <DataGrid<T>
+            label={props.title}
+            rows={visible}
+            columns={props.columns}
+            actions={props.canEdit ? actions : undefined}
+            onApi={setApi}
+          />
+        </div>
+      )}
     </section>
   );
 }

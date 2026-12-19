@@ -1,4 +1,19 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import agGridCss from "ag-grid-community/css/ag-grid.css?url";
+import {
+  DatabaseBackup,
+  HandCoins,
+  History,
+  KeyRound,
+  LayoutDashboard,
+  LogOut,
+  Moon,
+  Package,
+  Receipt,
+  Sun,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -10,6 +25,7 @@ import {
   type FxRate,
 } from "@/plush/admin.functions";
 import { AccountsPanel, ActivityPanel, ChangePasswordForm } from "@/plush/admin/AccountPanels";
+import { BrandMark } from "@/plush/admin/Brand";
 import { ImportPanel, LoginForm, Overview } from "@/plush/admin/Panels";
 import { todayIso } from "@/plush/admin/format";
 import { earliestUsdDate, hasUsd, rateOn, toCad } from "@/plush/admin/fx";
@@ -28,9 +44,10 @@ export const Route = createFileRoute("/admin/")({
       { name: "robots", content: "noindex, nofollow, noarchive" },
     ],
     links: [
-      // Self-hosted brand fonts + the admin's Scribble Jam styles (same look as
-      // the homepage). All first-party, so the CSP needs nothing new.
+      // All first-party stylesheets, so the CSP (style-src 'self') needs nothing
+      // new. AG Grid's CSS is loaded as a file instead of being injected.
       { rel: "stylesheet", href: "/fonts.css" },
+      { rel: "stylesheet", href: agGridCss },
       { rel: "stylesheet", href: "/plush-admin.css" },
     ],
   }),
@@ -40,15 +57,15 @@ export const Route = createFileRoute("/admin/")({
 });
 
 const TABS = [
-  { id: "overview", label: "Overview" },
-  { id: "items", label: "Inventory" },
-  { id: "orders", label: "Orders" },
-  { id: "expenses", label: "Expenses" },
-  { id: "income", label: "Grants & sponsors" },
-  { id: "members", label: "Member fees" },
-  { id: "activity", label: "Activity" },
-  { id: "import", label: "Import / backup" },
-  { id: "accounts", label: "Accounts" },
+  { id: "overview", label: "Overview", icon: LayoutDashboard, group: "Team" },
+  { id: "items", label: "Inventory", icon: Package, group: "Team" },
+  { id: "orders", label: "Orders", icon: Receipt, group: "Money" },
+  { id: "expenses", label: "Expenses", icon: Wallet, group: "Money" },
+  { id: "income", label: "Grants & sponsors", icon: HandCoins, group: "Money" },
+  { id: "members", label: "Member fees", icon: Users, group: "Money" },
+  { id: "activity", label: "Activity", icon: History, group: "Admin" },
+  { id: "import", label: "Import / backup", icon: DatabaseBackup, group: "Admin" },
+  { id: "accounts", label: "Accounts", icon: KeyRound, group: "Admin" },
 ] as const;
 
 const ROLE_NAME = { owner: "Owner", editor: "Editor", viewer: "Viewer" } as const;
@@ -57,46 +74,54 @@ type TabId = (typeof TABS)[number]["id"];
 function AdminPage() {
   const result = Route.useLoaderData();
 
+  if (result.status === "ok") {
+    return (
+      <main className="plush-admin">
+        <Dashboard data={result} />
+      </main>
+    );
+  }
+
   return (
-    <main className="plush-admin min-h-screen px-4 py-8">
-      <div className="mx-auto max-w-7xl">
-        {result.status !== "ok" && (
-          <div className="flex justify-end">
-            <ThemeToggle />
-          </div>
-        )}
-        {result.status === "ok" && <Dashboard data={result} />}
-        {result.status === "signed-out" && <LoginForm />}
-        {result.status === "change-password" && <ChangePasswordForm me={result.me} forced />}
-        {result.status === "not-configured" && (
-          <Notice title="Not set up yet">
-            {result.missing.includes("password") && (
-              <>
-                Set <code>ADMIN_PASSWORD</code> (12+ characters; the built-in <code>owner</code>{" "}
-                sign-in) and <code>ADMIN_SESSION_SECRET</code> (32+ characters) in the Vercel
-                project&apos;s environment variables.{" "}
-              </>
-            )}
-            {result.missing.includes("database") && (
-              <>Connect the Upstash Redis store to this Vercel project. </>
-            )}
-            Then redeploy.
-          </Notice>
-        )}
-        {result.status === "storage-error" && (
-          <Notice title="Couldn't reach the database">
-            Upstash didn&apos;t answer. Refresh in a minute; the function logs have details.
-          </Notice>
-        )}
+    <main className="plush-admin pa-auth-page">
+      <div className="pa-auth-theme">
+        <ThemeToggle />
       </div>
+      {result.status === "signed-out" && <LoginForm />}
+      {result.status === "change-password" && (
+        <div className="pa-auth-card is-wide">
+          <ChangePasswordForm me={result.me} forced />
+        </div>
+      )}
+      {result.status === "not-configured" && (
+        <Notice title="Not set up yet">
+          {result.missing.includes("password") && (
+            <>
+              Set <code>ADMIN_PASSWORD</code> (12+ characters; the built-in <code>owner</code>{" "}
+              sign-in) and <code>ADMIN_SESSION_SECRET</code> (32+ characters) in the Vercel
+              project&apos;s environment variables.{" "}
+            </>
+          )}
+          {result.missing.includes("database") && (
+            <>Connect the Upstash Redis store to this Vercel project. </>
+          )}
+          Then redeploy.
+        </Notice>
+      )}
+      {result.status === "storage-error" && (
+        <Notice title="Couldn't reach the database">
+          Upstash didn&apos;t answer. Refresh in a minute; the function logs have details.
+        </Notice>
+      )}
     </main>
   );
 }
 
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="pa-card mx-auto mt-16 max-w-md p-6 text-center">
-      <h1 className="pa-title text-xl">{title}</h1>
+    <div className="pa-auth-card">
+      <BrandMark />
+      <h1 className="pa-auth-title">{title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{children}</p>
     </div>
   );
@@ -117,6 +142,7 @@ function Dashboard({ data }: { data: Extract<AdminResult, { status: "ok" }> }) {
   const tabs = TABS.filter(
     (t) => (t.id !== "accounts" || isOwner) && (t.id !== "import" || roleCanEdit),
   );
+  const current = tabs.find((t) => t.id === tab) ?? tabs[0];
 
   async function signOut(everywhere = false) {
     await adminLogout({ data: { everywhere } });
@@ -131,133 +157,152 @@ function Dashboard({ data }: { data: Extract<AdminResult, { status: "ok" }> }) {
     members: doc.members.length,
     accounts: accounts?.length,
   };
+  const groups = [...new Set(tabs.map((t) => t.group))];
 
   return (
-    <>
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="pa-title text-3xl">
-            Team PLUSH <span className="text-muted-foreground">·</span> Admin
-          </h1>
-          <p className="pa-hand text-muted-foreground">
-            parts <span className="pa-star">✦</span> money <span className="pa-star">✦</span>{" "}
-            members
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Signed in as <strong>{me.name}</strong> · {ROLE_NAME[me.role]}
-            {" · "}
-            {doc.updatedAt
-              ? `last change ${new Date(doc.updatedAt).toLocaleString("en-CA")}`
-              : "nothing saved yet"}
-          </p>
+    <div className="pa-shell">
+      <aside className="pa-sidebar">
+        <BrandMark />
+        <nav aria-label="Admin sections" className="pa-nav">
+          {groups.map((g) => (
+            <div key={g} className="pa-nav-group">
+              <div className="pa-nav-heading">{g}</div>
+              {tabs
+                .filter((t) => t.group === g)
+                .map((t) => {
+                  const Icon = t.icon;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setTab(t.id)}
+                      aria-current={tab === t.id ? "page" : undefined}
+                      className="pa-nav-item"
+                    >
+                      <Icon aria-hidden="true" size={16} strokeWidth={1.75} />
+                      <span className="flex-1 text-left">{t.label}</span>
+                      {counts[t.id] !== undefined && (
+                        <span className="pa-count">{counts[t.id]}</span>
+                      )}
+                    </button>
+                  );
+                })}
+            </div>
+          ))}
+        </nav>
+        <div className="pa-user">
+          <div className="pa-avatar" aria-hidden="true">
+            {me.name.trim().charAt(0).toUpperCase() || "?"}
+          </div>
+          <div className="min-w-0">
+            <div className="truncate text-sm font-medium">{me.name}</div>
+            <div className="text-xs text-muted-foreground">{ROLE_NAME[me.role]}</div>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <ThemeToggle />
-          {cad.available && (
+      </aside>
+
+      <div className="pa-main">
+        <header className="pa-topbar">
+          <div>
+            <h1 className="pa-page-title">{current.label}</h1>
+            <p className="text-xs text-muted-foreground">
+              {doc.updatedAt
+                ? `Last change ${new Date(doc.updatedAt).toLocaleString("en-CA")}`
+                : "Nothing saved yet"}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {cad.available && (
+              <button
+                type="button"
+                onClick={cad.toggle}
+                aria-pressed={cad.on}
+                disabled={cad.loading}
+                className={`pa-btn text-sm ${cad.on ? "" : "is-light"}`}
+                title="Convert every USD amount to CAD at the Bank of Canada rate for its date"
+              >
+                {cad.loading ? "Getting rates…" : cad.on ? "Showing all in CAD" : "Show all in CAD"}
+              </button>
+            )}
+            {!me.builtin && (
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-expanded={showPassword}
+                className="pa-btn is-light text-sm"
+              >
+                My password
+              </button>
+            )}
             <button
               type="button"
-              onClick={cad.toggle}
-              aria-pressed={cad.on}
-              disabled={cad.loading}
-              className={`pa-btn text-sm ${cad.on ? "" : "is-light"}`}
-              title="Convert every USD amount to CAD at the Bank of Canada rate for its date"
-            >
-              {cad.loading ? "Getting rates…" : cad.on ? "Showing all in CAD" : "Show all in CAD"}
-            </button>
-          )}
-          {!me.builtin && (
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              aria-expanded={showPassword}
+              onClick={() => (confirmAll ? signOut(true) : setConfirmAll(true))}
+              onBlur={() => setConfirmAll(false)}
               className="pa-btn is-light text-sm"
+              title={
+                isOwner
+                  ? "Ends every signed-in session for the whole team"
+                  : "Ends your sessions on every device"
+              }
             >
-              My password
+              {confirmAll
+                ? isOwner
+                  ? "Sure? Sign out the whole team"
+                  : "Sure? Sign out all my devices"
+                : isOwner
+                  ? "Sign out everyone"
+                  : "Sign out everywhere"}
             </button>
+            <button type="button" onClick={() => signOut()} className="pa-btn is-light text-sm">
+              <LogOut aria-hidden="true" size={14} />
+              Sign out
+            </button>
+            <ThemeToggle />
+          </div>
+        </header>
+
+        <div className="pa-content">
+          {showPassword && (
+            <div className="mb-6">
+              <ChangePasswordForm me={me} forced={false} onDone={() => setShowPassword(false)} />
+            </div>
           )}
-          <button
-            type="button"
-            onClick={() => (confirmAll ? signOut(true) : setConfirmAll(true))}
-            onBlur={() => setConfirmAll(false)}
-            className="pa-btn is-light text-sm"
-            title={
-              isOwner
-                ? "Ends every signed-in session for the whole team"
-                : "Ends your sessions on every device"
-            }
-          >
-            {confirmAll
-              ? isOwner
-                ? "Sure? Sign out the whole team"
-                : "Sure? Sign out all my devices"
-              : isOwner
-                ? "Sign out everyone"
-                : "Sign out everywhere"}
-          </button>
-          <button type="button" onClick={() => signOut()} className="pa-btn is-light text-sm">
-            Sign out
-          </button>
+          {contactsHidden && (
+            <p className="pa-banner mb-4">View-only account: member contact details are hidden.</p>
+          )}
+          {cad.error && (
+            <p role="alert" className="pa-banner is-error mb-4">
+              {cad.error}
+            </p>
+          )}
+          {cad.on && cad.latest && (
+            <p className="pa-banner mb-4" role="status">
+              <strong>All amounts in CAD.</strong> USD amounts are converted at the Bank of Canada
+              daily rate for each row&apos;s date (latest: 1 USD = {cad.latest[1].toFixed(4)} CAD on{" "}
+              {cad.latest[0]}). Editing is off in this view —{" "}
+              <button type="button" className="underline" onClick={cad.toggle}>
+                show original currencies
+              </button>{" "}
+              to make changes.
+            </p>
+          )}
+
+          <div role="region" aria-label={current.label}>
+            {tab === "overview" && <Overview doc={view} />}
+            {tab === "items" && <ItemsTab doc={view} canEdit={canEdit} />}
+            {tab === "orders" && <OrdersTab doc={view} canEdit={canEdit} />}
+            {tab === "expenses" && <ExpensesTab doc={view} canEdit={canEdit} />}
+            {tab === "income" && <IncomeTab doc={view} canEdit={canEdit} />}
+            {tab === "members" && (
+              <MembersTab doc={view} canEdit={canEdit} contactsHidden={contactsHidden} />
+            )}
+            {tab === "activity" && <ActivityPanel entries={activity} />}
+            {tab === "import" && roleCanEdit && <ImportPanel doc={doc} isOwner={isOwner} />}
+            {tab === "accounts" && accounts && <AccountsPanel accounts={accounts} me={me} />}
+          </div>
         </div>
-      </header>
-
-      {showPassword && (
-        <div className="mt-4">
-          <ChangePasswordForm me={me} forced={false} onDone={() => setShowPassword(false)} />
-        </div>
-      )}
-      {contactsHidden && (
-        <p className="pa-hand mt-3 text-muted-foreground">
-          view-only account <span className="pa-star">✦</span> member contact details are hidden
-        </p>
-      )}
-
-      {cad.error && (
-        <p role="alert" className="mt-3 text-sm text-destructive">
-          {cad.error}
-        </p>
-      )}
-      {cad.on && cad.latest && (
-        <p className="pa-card mt-4 px-4 py-2 text-sm" role="status">
-          <strong>All amounts in CAD.</strong> USD amounts are converted at the Bank of Canada daily
-          rate for each row&apos;s date (latest: 1 USD = {cad.latest[1].toFixed(4)} CAD on{" "}
-          {cad.latest[0]}). Editing is off in this view —{" "}
-          <button type="button" className="underline" onClick={cad.toggle}>
-            show original currencies
-          </button>{" "}
-          to make changes.
-        </p>
-      )}
-
-      <nav role="tablist" aria-label="Admin sections" className="pa-tabs mt-6">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className="pa-tab"
-          >
-            {t.label}
-            {counts[t.id] !== undefined && <span className="pa-count">{counts[t.id]}</span>}
-          </button>
-        ))}
-      </nav>
-
-      <div className="mt-6" role="tabpanel">
-        {tab === "overview" && <Overview doc={view} />}
-        {tab === "items" && <ItemsTab doc={view} canEdit={canEdit} />}
-        {tab === "orders" && <OrdersTab doc={view} canEdit={canEdit} />}
-        {tab === "expenses" && <ExpensesTab doc={view} canEdit={canEdit} />}
-        {tab === "income" && <IncomeTab doc={view} canEdit={canEdit} />}
-        {tab === "members" && (
-          <MembersTab doc={view} canEdit={canEdit} contactsHidden={contactsHidden} />
-        )}
-        {tab === "activity" && <ActivityPanel entries={activity} />}
-        {tab === "import" && roleCanEdit && <ImportPanel doc={doc} isOwner={isOwner} />}
-        {tab === "accounts" && accounts && <AccountsPanel accounts={accounts} me={me} />}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -289,15 +334,16 @@ function ThemeToggle() {
     }
   }
 
+  const Icon = dark ? Sun : Moon;
   return (
     <button
       type="button"
       onClick={toggle}
-      className="pa-theme"
+      className="pa-icon-btn"
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={dark}
     >
-      {dark ? "☀️" : "🌙"}
+      <Icon aria-hidden="true" size={16} strokeWidth={1.75} />
     </button>
   );
 }

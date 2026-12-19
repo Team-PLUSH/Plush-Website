@@ -1,195 +1,505 @@
 /* ═══════════════════════════════════════
    TEAM PLUSH — admin pages
-   Same "Scribble Jam" look as the homepage (plush-scribble-jam.css):
-   cream dotted paper, navy ink outlines with hard offset shadows,
-   pastel purple / blue / green, Space Grotesk + Nunito + Caveat.
-   Scoped to .plush-admin so nothing else on the site changes.
-   It also re-points the shadcn colour tokens (bg-primary, border-border,
-   text-muted-foreground, ...) at the brand palette inside the admin.
+   Same brand as the homepage (public/plush.css): cream paper with a faint
+   dot grid, navy ink, lavender accents, Space Grotesk headings, Nunito body
+   text, small monospace labels, navy pill buttons. Laid out as a plain app
+   (sidebar, tables, forms) so the data stays easy to read.
+   Scoped to .plush-admin so nothing else on the site changes. It also
+   re-points the shadcn colour tokens (bg-primary, border-border,
+   text-muted-foreground, ...) inside the admin, and sets AG Grid's
+   theme variables on .pa-grid (see src/plush/admin/DataGrid.tsx).
    ═══════════════════════════════════════ */
 
 .plush-admin {
-  --pa-ink: #1f2342;
-  --pa-cream: #f3ede0;
-  --pa-cream-2: #ece3d0;
-  --pa-blue: #a8bede;
-  --pa-green: #a4c9b0;
-  --pa-purple: #bfa8d8;
-  --pa-purple-tint: #e2d4f0;
-  --pa-blue-tint: #d4e3f5;
-  --pa-shadow: var(--pa-ink);
-  --pa-paper: #fff;
+  /* Homepage palette (public/plush.css :root). */
+  --pa-bg: #f6f1e6; /* --paper */
+  --pa-surface: #ffffff; /* --surface */
+  --pa-surface-2: #efe7d6; /* --paper-2 */
+  --pa-text: #1f2342; /* --ink */
+  --pa-muted: #575c75; /* --ink-3 */
+  --pa-line: rgba(31, 35, 66, 0.14); /* --line */
+  --pa-line-strong: rgba(31, 35, 66, 0.3); /* --line-2 */
+  --pa-dot: rgba(31, 35, 66, 0.07); /* --dot */
+  --pa-lav: #bfa8d8; /* --lav */
+  --pa-accent: #6a4c94; /* --violet: text-safe lavender */
+  --pa-accent-soft: #efe6f8; /* --lav-wash */
+  --pa-btn: #1f2342; /* --ink: navy pill buttons */
+  --pa-btn-text: #f6f1e6;
+  --pa-btn-hover: #4f3675; /* --violet-2 */
+  --pa-btn-hover-text: #ffffff;
+  --pa-danger: #b42318;
+  --pa-danger-soft: #fdecea;
+  --pa-success: #2e7150; /* --ink-green */
+  --pa-blue: #3d5c8a; /* --ink-blue */
+  --pa-radius: 14px;
+  --pa-shadow: 0 1px 2px rgba(31, 35, 66, 0.06);
+  --pa-shadow-lg: 0 24px 50px -28px rgba(23, 19, 31, 0.45);
+  --pa-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --pa-font: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --pa-mono:
+    ui-monospace, "SFMono-Regular", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+  --pa-hand: "Caveat", cursive;
 
-  --background: var(--pa-cream);
-  --foreground: var(--pa-ink);
-  --card: var(--pa-paper);
-  --card-foreground: var(--pa-ink);
-  --primary: var(--pa-purple);
-  --primary-foreground: var(--pa-ink);
-  --muted: var(--pa-cream-2);
-  --muted-foreground: #575c6b;
-  --accent: var(--pa-purple-tint);
-  --accent-foreground: var(--pa-ink);
-  --destructive: #b42318;
+  --background: var(--pa-bg);
+  --foreground: var(--pa-text);
+  --card: var(--pa-surface);
+  --card-foreground: var(--pa-text);
+  --primary: var(--pa-btn);
+  --primary-foreground: var(--pa-btn-text);
+  --muted: var(--pa-surface-2);
+  --muted-foreground: var(--pa-muted);
+  --accent: var(--pa-accent-soft);
+  --accent-foreground: var(--pa-text);
+  --destructive: var(--pa-danger);
   --destructive-foreground: #fff;
-  --border: rgba(31, 35, 66, 0.16);
-  --input: var(--pa-ink);
-  --ring: var(--pa-purple);
+  --border: var(--pa-line);
+  --input: var(--pa-line-strong);
+  --ring: var(--pa-accent);
 
-  font-family: "Nunito", sans-serif;
-  background-color: var(--pa-cream);
-  background-image: radial-gradient(rgba(31, 35, 66, 0.05) 1px, transparent 1px);
-  background-size: 15px 15px;
-  color: var(--pa-ink);
+  min-height: 100vh;
+  font-family: var(--pa-font);
+  font-size: 15px;
+  background-color: var(--pa-bg);
+  background-image: radial-gradient(var(--pa-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--pa-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 html.dark .plush-admin {
-  --pa-ink: #dce6f5;
-  --pa-shadow: #000;
-  --pa-paper: #1a2235;
-  --pa-purple-tint: rgba(191, 168, 216, 0.18);
-
-  --background: #0d1120;
-  --foreground: #dce6f5;
-  --card: var(--pa-paper);
-  --card-foreground: #dce6f5;
-  --primary: var(--pa-purple);
-  --primary-foreground: #1f2342;
-  --muted: #131e30;
-  --muted-foreground: #a7b2c8;
-  --accent: rgba(191, 168, 216, 0.18);
-  --accent-foreground: #dce6f5;
-  --destructive: #ff8a80;
-  --destructive-foreground: #1f2342;
-  --border: rgba(168, 190, 222, 0.22);
-  --input: rgba(168, 190, 222, 0.55);
-
-  background-color: #0d1120;
-  background-image: radial-gradient(rgba(168, 190, 222, 0.07) 1px, transparent 1px);
+  /* Homepage dark palette (public/plush.css html.dark). */
+  --pa-bg: #0d1120;
+  --pa-surface: #1a2235;
+  --pa-surface-2: #121829;
+  --pa-text: #e8edf8;
+  --pa-muted: #9ea7ba;
+  --pa-line: rgba(232, 237, 248, 0.12);
+  --pa-line-strong: rgba(232, 237, 248, 0.28);
+  --pa-dot: rgba(232, 237, 248, 0.06);
+  --pa-accent: #d4bcee;
+  --pa-accent-soft: #221a33;
+  --pa-btn: #bfa8d8;
+  --pa-btn-text: #17131f;
+  --pa-btn-hover: #e6d6f8;
+  --pa-btn-hover-text: #17131f;
+  --pa-danger: #ff8a80;
+  --pa-danger-soft: rgba(255, 138, 128, 0.12);
+  --pa-success: #93d3ab;
+  --pa-blue: #a9c6ef;
+  --pa-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --pa-shadow-lg: 0 24px 50px -24px rgba(0, 0, 0, 0.7);
+  --destructive-foreground: #17131f;
 }
 
 /* ── type ── */
-.plush-admin .pa-title {
-  font-family: "Space Grotesk", sans-serif;
+.plush-admin .pa-title,
+.plush-admin .pa-page-title,
+.plush-admin .pa-auth-title {
+  font-family: var(--pa-display);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
-.plush-admin .pa-hand {
-  font-family: "Caveat", cursive;
-  font-size: 1.25rem;
+.plush-admin .pa-page-title {
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+/* Small monospace labels, like the homepage's kickers and stat captions. */
+.plush-admin .pa-section-label,
+.plush-admin .pa-nav-heading,
+.plush-admin .pa-stat-label,
+.plush-admin .pa-kicker {
+  font-family: var(--pa-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+.plush-admin .pa-kicker {
+  color: var(--pa-accent);
+}
+.plush-admin .pa-hand-note {
+  font-family: var(--pa-hand);
+  font-size: 1.35rem;
   line-height: 1.1;
+  color: var(--pa-accent);
 }
-.plush-admin .pa-hand .pa-star {
-  color: var(--pa-purple);
-  margin: 0 0.3em;
-}
-
-/* ── sticker cards ── */
-.plush-admin .pa-card {
-  background: var(--pa-paper);
-  border: 2.5px solid var(--pa-ink);
-  border-radius: 14px;
-  box-shadow: 4px 4px 0 var(--pa-shadow);
-}
-.plush-admin .pa-card.is-blue {
-  border-color: var(--pa-blue);
-}
-.plush-admin .pa-card.is-purple {
-  border-color: var(--pa-purple);
-}
-.plush-admin .pa-card.is-green {
-  border-color: var(--pa-green);
-}
-.plush-admin .pa-stat {
-  transform: rotate(var(--pa-rot, 0deg));
-  transition: transform 0.18s;
-}
-.plush-admin .pa-stat:hover {
-  transform: rotate(0deg) translateY(-2px);
-}
-.plush-admin .pa-stat:nth-child(1) {
-  --pa-rot: -1deg;
-}
-.plush-admin .pa-stat:nth-child(2) {
-  --pa-rot: 0.8deg;
-}
-.plush-admin .pa-stat:nth-child(3) {
-  --pa-rot: -0.6deg;
-}
-.plush-admin .pa-stat:nth-child(4) {
-  --pa-rot: 1deg;
-}
-
-/* ── pill buttons ── */
-.plush-admin .pa-btn {
-  font-family: "Space Grotesk", sans-serif;
+.plush-admin .pa-label {
+  display: block;
+  font-size: 0.85rem;
   font-weight: 700;
-  background: var(--pa-purple);
-  color: #1f2342;
-  border: 2.5px solid var(--pa-ink);
-  border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--pa-shadow);
-  padding: 0.45rem 1.15rem;
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
 }
-.plush-admin .pa-btn:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--pa-shadow);
-}
-.plush-admin .pa-btn:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--pa-shadow);
-}
-.plush-admin .pa-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-.plush-admin .pa-btn.is-light {
-  background: var(--pa-paper);
-  color: var(--pa-ink);
-}
-.plush-admin .pa-btn.is-danger {
-  background: #ffd9d4;
-  color: #7a1a10;
+.plush-admin code {
+  font-family: var(--pa-mono);
+  font-size: 0.85em;
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  background: var(--pa-surface-2);
 }
 
-/* ── tabs ── */
-.plush-admin .pa-tabs {
+/* ── brand (same mark as the homepage nav) ── */
+.plush-admin .pa-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--pa-text);
+}
+.plush-admin .pa-brand-mark {
+  width: 30px;
+  height: 30px;
+  transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.plush-admin .pa-brand:hover .pa-brand-mark {
+  transform: rotate(-12deg);
+}
+.plush-admin .pa-brand-ear {
+  fill: var(--pa-lav);
+}
+.plush-admin .pa-brand-gear {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-dasharray: 3.1 2.1;
+}
+.plush-admin .pa-brand-hub {
+  fill: currentColor;
+}
+.plush-admin .pa-brand-word {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: -0.04em;
+}
+.plush-admin .pa-brand-tag {
+  font-family: var(--pa-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: 4px;
+}
+
+/* ── app shell: sidebar + main ── */
+.plush-admin .pa-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+  /* Sidebar colour runs the full page height, even when the page is long. */
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--pa-surface) 70%, transparent) 239px,
+    var(--pa-line) 239px 240px,
+    transparent 240px
+  );
+}
+.plush-admin .pa-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.1rem 0.75rem;
+  background: transparent;
+  border-right: 1px solid var(--pa-line);
+}
+.plush-admin .pa-sidebar > .pa-brand {
+  padding: 0 0.5rem;
+}
+.plush-admin .pa-nav {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.plush-admin .pa-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.plush-admin .pa-nav-heading {
+  padding: 0 0.6rem 0.3rem;
+}
+.plush-admin .pa-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border-radius: 999px;
+  color: var(--pa-muted);
+  font-weight: 600;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+.plush-admin .pa-nav-item:hover {
+  background: var(--pa-surface-2);
+  color: var(--pa-text);
+}
+.plush-admin .pa-nav-item[aria-current="page"] {
+  background: var(--pa-accent-soft);
+  color: var(--pa-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pa-lav) 70%, transparent);
+}
+.plush-admin .pa-nav-item[aria-current="page"] svg {
+  color: var(--pa-accent);
+}
+.plush-admin .pa-count {
+  font-family: var(--pa-mono);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--pa-muted);
+}
+.plush-admin .pa-nav-item[aria-current="page"] .pa-count {
+  color: inherit;
+}
+.plush-admin .pa-user {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0.5rem 0;
+  border-top: 1px solid var(--pa-line);
+}
+.plush-admin .pa-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--pa-accent-soft);
+  color: var(--pa-accent);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.plush-admin .pa-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.plush-admin .pa-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 2rem;
+  background: color-mix(in srgb, var(--pa-bg) 90%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 2px solid var(--pa-text);
 }
-.plush-admin .pa-tab {
-  font-weight: 800;
-  font-size: 0.9rem;
-  padding: 0.4rem 0.95rem;
-  border-radius: 999px;
-  border: 2px solid var(--border);
-  background: var(--pa-paper);
-  color: var(--pa-ink);
-  transition:
-    transform 0.15s,
-    border-color 0.15s;
-}
-.plush-admin .pa-tab:hover {
-  border-color: var(--pa-purple);
-  transform: translateY(-1px);
-}
-.plush-admin .pa-tab[aria-selected="true"] {
-  background: var(--pa-purple);
-  color: #1f2342;
-  border-color: var(--pa-ink);
-  box-shadow: 3px 3px 0 var(--pa-shadow);
-}
-.plush-admin .pa-tab .pa-count {
-  font-size: 0.72rem;
-  opacity: 0.65;
-  margin-left: 0.35rem;
+.plush-admin .pa-content {
+  padding: 1.5rem 2rem 3rem;
+  max-width: 1400px;
+  width: 100%;
 }
 
-/* ── tables ── */
+@media (max-width: 900px) {
+  .plush-admin .pa-shell {
+    grid-template-columns: minmax(0, 1fr);
+    background: none;
+  }
+  .plush-admin .pa-sidebar {
+    position: static;
+    height: auto;
+    gap: 0.75rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--pa-line);
+  }
+  .plush-admin .pa-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 0.25rem;
+  }
+  .plush-admin .pa-nav-group {
+    flex-direction: row;
+  }
+  .plush-admin .pa-nav-heading,
+  .plush-admin .pa-user {
+    display: none;
+  }
+  .plush-admin .pa-nav-item {
+    white-space: nowrap;
+    width: auto;
+  }
+  .plush-admin .pa-topbar {
+    position: static;
+    padding: 0.9rem 1rem;
+  }
+  .plush-admin .pa-content {
+    padding: 1rem 1rem 2.5rem;
+  }
+}
+
+/* ── cards ── */
+.plush-admin .pa-card {
+  background: var(--pa-surface);
+  border: 1px solid var(--pa-line);
+  border-radius: var(--pa-radius);
+  box-shadow: var(--pa-shadow);
+}
+.plush-admin .pa-card .pa-title {
+  font-size: 1.02rem;
+  letter-spacing: -0.02em;
+}
+.plush-admin .pa-card.pa-form,
+.plush-admin .pa-card.is-purple:not(.pa-stat) {
+  border-color: color-mix(in srgb, var(--pa-lav) 80%, transparent);
+  box-shadow: var(--pa-shadow-lg);
+}
+.plush-admin .pa-card.is-green {
+  border-color: #a4c9b0;
+}
+/* Overview totals: big display numbers like the homepage stats, each card
+   topped with one of the brand pastels. */
+.plush-admin .pa-stat {
+  border-top: 4px solid var(--pa-line-strong);
+}
+.plush-admin .pa-stat.is-green {
+  border-top-color: #a4c9b0;
+}
+.plush-admin .pa-stat.is-blue {
+  border-top-color: #a8bede;
+}
+.plush-admin .pa-stat.is-purple {
+  border-top-color: #bfa8d8;
+}
+.plush-admin .pa-stat-value {
+  margin-top: 0.35rem;
+  font-family: var(--pa-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.plush-admin .pa-banner {
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--pa-line);
+  border-left: 3px solid var(--pa-lav);
+  border-radius: 10px;
+  background: var(--pa-accent-soft);
+  font-size: 0.9rem;
+}
+.plush-admin .pa-banner.is-error {
+  border-color: color-mix(in srgb, var(--pa-danger) 35%, transparent);
+  border-left-color: var(--pa-danger);
+  background: var(--pa-danger-soft);
+  color: var(--pa-danger);
+}
+.plush-admin .pa-empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--pa-muted);
+  border: 1px dashed var(--pa-line-strong);
+  border-radius: var(--pa-radius);
+  background: var(--pa-surface);
+}
+
+/* ── buttons: the homepage's pills ── */
+.plush-admin .pa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.35rem;
+  padding: 0 1.05rem;
+  border-radius: 999px;
+  border: 1px solid var(--pa-btn);
+  background: var(--pa-btn);
+  color: var(--pa-btn-text);
+  font-family: var(--pa-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s,
+    color 0.25s,
+    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.plush-admin .pa-btn:hover:not(:disabled) {
+  background: var(--pa-btn-hover);
+  border-color: var(--pa-btn-hover);
+  color: var(--pa-btn-hover-text);
+}
+.plush-admin .pa-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+}
+.plush-admin .pa-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* Outline pill (.btn-line on the homepage). */
+.plush-admin .pa-btn.is-light {
+  background: transparent;
+  border-color: var(--pa-line-strong);
+  color: var(--pa-text);
+}
+.plush-admin .pa-btn.is-light:hover:not(:disabled) {
+  background: var(--pa-text);
+  border-color: var(--pa-text);
+  color: var(--pa-bg);
+}
+.plush-admin .pa-btn.is-light[aria-pressed="true"] {
+  background: var(--pa-accent-soft);
+  border-color: var(--pa-lav);
+}
+.plush-admin .pa-btn.is-danger {
+  background: var(--pa-danger);
+  border-color: var(--pa-danger);
+  color: var(--destructive-foreground);
+}
+.plush-admin .pa-btn.is-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pa-danger) 85%, #000);
+  border-color: transparent;
+}
+/* Round icon button, like the homepage's theme switch. */
+.plush-admin .pa-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  border: 2px solid var(--pa-text);
+  background: var(--pa-surface);
+  color: var(--pa-text);
+  transition: transform 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.plush-admin .pa-icon-btn:hover {
+  transform: rotate(-15deg);
+}
+.plush-admin .pa-link {
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--pa-accent);
+}
+.plush-admin .pa-link:hover {
+  background: var(--pa-accent-soft);
+}
+.plush-admin .pa-link.is-danger {
+  color: var(--pa-danger);
+}
+.plush-admin .pa-link.is-danger:hover {
+  background: var(--pa-danger-soft);
+}
+.plush-admin .pa-link.is-strong {
+  background: var(--pa-danger);
+  color: var(--destructive-foreground);
+}
+
+/* ── plain tables (activity, accounts, order import) ── */
 .plush-admin .pa-table {
   overflow: hidden;
 }
@@ -197,103 +507,204 @@ html.dark .plush-admin {
   border-collapse: collapse;
 }
 .plush-admin .pa-table thead {
-  background: var(--pa-purple-tint);
+  background: var(--pa-surface-2);
 }
 .plush-admin .pa-table thead th {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-family: var(--pa-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  color: var(--pa-muted);
 }
 .plush-admin .pa-table tbody tr:hover {
-  background: color-mix(in srgb, var(--pa-blue) 14%, transparent);
+  background: var(--pa-surface-2);
+}
+
+/* ── AG Grid ── */
+.plush-admin .pa-grid {
+  --ag-font-family: var(--pa-font);
+  --ag-font-size: 14px;
+  --ag-background-color: var(--pa-surface);
+  --ag-foreground-color: var(--pa-text);
+  --ag-text-color: var(--pa-text);
+  --ag-subtle-text-color: var(--pa-muted);
+  --ag-border-color: var(--pa-line);
+  --ag-row-border: 1px solid var(--pa-line);
+  --ag-header-background-color: var(--pa-surface-2);
+  --ag-header-text-color: var(--pa-muted);
+  --ag-header-font-weight: 500;
+  --ag-header-font-size: 11px;
+  --ag-row-hover-color: color-mix(in srgb, var(--pa-lav) 14%, transparent);
+  --ag-selected-row-background-color: var(--pa-accent-soft);
+  --ag-accent-color: var(--pa-accent);
+  --ag-odd-row-background-color: var(--pa-surface);
+  --ag-pinned-row-background-color: var(--pa-surface-2);
+  --ag-pinned-row-font-weight: 600;
+  --ag-wrapper-border-radius: var(--pa-radius);
+  --ag-cell-horizontal-padding: 12px;
+  --ag-input-background-color: var(--pa-surface);
+  --ag-input-border: 1px solid var(--pa-line-strong);
+  --ag-chrome-background-color: var(--pa-surface);
+  --ag-panel-background-color: var(--pa-surface);
+  --ag-menu-background-color: var(--pa-surface);
+  --ag-icon-color: var(--pa-muted);
+  --ag-wrapper-border: 1px solid var(--pa-line);
+  --ag-header-row-border: 1px solid var(--pa-line);
+  --ag-pinned-column-border: 1px solid var(--pa-line);
+  --ag-footer-row-border: 1px solid var(--pa-line-strong);
+  color-scheme: light;
+}
+html.dark .plush-admin .pa-grid {
+  color-scheme: dark;
+}
+.plush-admin .pa-grid .ag-header-cell-text {
+  font-family: var(--pa-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.plush-admin .pa-grid .ag-cell {
+  line-height: 1.4;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.plush-admin .pa-grid .pa-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.plush-admin .pa-grid .pa-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.plush-admin .pa-grid .pa-num-h .ag-header-cell-label {
+  flex-direction: row-reverse;
+}
+.plush-admin .pa-grid .ag-floating-bottom .ag-cell {
+  font-weight: 600;
+}
+.plush-admin .pa-grid input,
+.plush-admin .pa-grid select {
+  border-radius: 6px;
+}
+.plush-admin .pa-grid-wrap {
+  box-shadow: var(--pa-shadow);
+  border-radius: var(--pa-radius);
+}
+.plush-admin .pa-grid-placeholder {
+  height: 320px;
+  border: 1px solid var(--pa-line);
+  border-radius: var(--pa-radius);
+  background: var(--pa-surface);
 }
 
 /* ── form fields ── */
 .plush-admin input:not([type="checkbox"]):not([type="radio"]),
 .plush-admin select,
 .plush-admin textarea {
-  background: var(--pa-paper);
-  color: var(--pa-ink);
-  border: 2px solid var(--input);
+  background: var(--pa-surface);
+  color: var(--pa-text);
+  border: 1px solid var(--input);
   border-radius: 10px;
+  box-shadow: none;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
 }
-.plush-admin input:focus-visible,
-.plush-admin select:focus-visible,
-.plush-admin textarea:focus-visible,
-.plush-admin button:focus-visible {
-  outline: 3px solid var(--pa-purple);
+.plush-admin input:not([type="checkbox"]):not([type="radio"]):focus,
+.plush-admin select:focus,
+.plush-admin textarea:focus {
+  outline: none;
+  border-color: var(--pa-text);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pa-lav) 55%, transparent);
+}
+.plush-admin button:focus-visible,
+.plush-admin a:focus-visible {
+  outline: 2px solid var(--pa-accent);
   outline-offset: 2px;
 }
 /* Order import: guessed values (check them) and values that must be fixed. */
 .plush-admin input.pa-guess:not([type="checkbox"]):not([type="radio"]) {
-  background: color-mix(in srgb, #f5d76e 38%, var(--pa-paper));
+  background: color-mix(in srgb, #f5d76e 30%, var(--pa-surface));
   border-style: dashed;
 }
 .plush-admin input.pa-bad:not([type="checkbox"]):not([type="radio"]) {
-  border-color: #c0392b;
-  box-shadow: 0 0 0 1px #c0392b;
+  border-color: var(--pa-danger);
+  box-shadow: 0 0 0 1px var(--pa-danger);
 }
 .plush-admin .pa-guess-key {
-  background: color-mix(in srgb, #f5d76e 38%, var(--pa-paper));
-  border: 1.5px dashed var(--input);
-  border-radius: 6px;
+  background: color-mix(in srgb, #f5d76e 30%, var(--pa-surface));
+  border: 1px dashed var(--input);
+  border-radius: 5px;
   padding: 0 0.3rem;
 }
 .plush-admin .pa-bad-key {
-  border: 2px solid #c0392b;
-  border-radius: 6px;
+  border: 1.5px solid var(--pa-danger);
+  border-radius: 5px;
   padding: 0 0.3rem;
 }
-
 .plush-admin input[type="checkbox"],
 .plush-admin input[type="radio"] {
-  accent-color: #8b6bb8;
+  accent-color: var(--pa-accent);
   width: 1rem;
   height: 1rem;
 }
 
-/* ── sign-in mascots ── */
-.plush-admin .pa-mascots {
-  display: flex;
-  justify-content: center;
-  gap: 0.6rem;
-  font-size: 1.6rem;
-}
-.plush-admin .pa-mascots span {
-  display: inline-grid;
+/* ── sign-in and notice pages ── */
+.plush-admin.pa-auth-page {
+  display: grid;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 999px;
-  background: var(--pa-paper);
-  border: 2px solid var(--pa-blue);
-  box-shadow: 2px 2px 0 var(--pa-shadow);
+  padding: 2rem 1rem;
+  background:
+    radial-gradient(
+      28rem 18rem at 30% 25%,
+      color-mix(in srgb, #a8bede 28%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      26rem 18rem at 70% 30%,
+      color-mix(in srgb, #a4c9b0 26%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      30rem 20rem at 50% 75%,
+      color-mix(in srgb, #bfa8d8 26%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(var(--pa-dot) 1px, transparent 1px) 0 0 / 16px 16px,
+    var(--pa-bg);
 }
-.plush-admin .pa-mascots span:nth-child(2) {
-  border-color: var(--pa-purple);
-  transform: translateY(-4px);
+.plush-admin .pa-auth-theme {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
 }
-.plush-admin .pa-mascots span:nth-child(3) {
-  border-color: var(--pa-green);
+.plush-admin .pa-auth-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 2rem;
+  background: var(--pa-surface);
+  border: 1px solid var(--pa-line);
+  border-radius: 20px;
+  box-shadow: var(--pa-shadow-lg);
 }
-
-/* ── theme toggle ── */
-.plush-admin .pa-theme {
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 999px;
-  border: 2px solid var(--pa-blue);
-  background: var(--pa-paper);
-  display: inline-grid;
-  place-items: center;
+.plush-admin .pa-auth-card.is-wide {
+  max-width: 520px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.plush-admin .pa-auth-title {
+  margin-top: 0.35rem;
+  font-size: 2rem;
+  line-height: 1.1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plush-admin .pa-stat,
-  .plush-admin .pa-btn,
-  .plush-admin .pa-tab {
-    transition: none;
-    transform: none !important;
+  .plush-admin * {
+    transition: none !important;
   }
 }
