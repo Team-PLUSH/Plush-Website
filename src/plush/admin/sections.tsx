@@ -36,6 +36,13 @@ const byDateDesc = (a: { date?: string | null }, b: { date?: string | null }) =>
   (b.date ?? "").localeCompare(a.date ?? "");
 const small = (text: string | null | undefined) =>
   text ? <div className="text-xs text-muted-foreground">{text}</div> : null;
+/** A free-text note: two lines in the table, the whole thing on hover and in the edit form. */
+const note = (text: string | null | undefined) =>
+  text ? (
+    <div className="pa-note text-xs text-muted-foreground" title={text}>
+      {text}
+    </div>
+  ) : null;
 
 function Badge({
   tone,
@@ -198,6 +205,7 @@ export function ItemsTab({ doc, canEdit }: SectionProps) {
         columns={[
           {
             label: "Item",
+            value: (i) => i.item,
             render: (i) => (
               <>
                 <div>{i.item}</div>
@@ -206,20 +214,27 @@ export function ItemsTab({ doc, canEdit }: SectionProps) {
                     .filter(Boolean)
                     .join(" · "),
                 )}
-                {small(i.note)}
+                {note(i.note)}
               </>
             ),
           },
-          { label: "Qty", align: "right", render: (i) => i.quantity },
-          { label: "Paid / unit", align: "right", render: (i) => money(i.cost, i.currency) },
+          { label: "Qty", align: "right", value: (i) => i.quantity, render: (i) => i.quantity },
+          {
+            label: "Paid / unit",
+            align: "right",
+            value: (i) => i.cost,
+            render: (i) => money(i.cost, i.currency),
+          },
           {
             label: "Total",
             align: "right",
+            value: (i) => i.total,
             render: (i) => money(i.total, i.currency),
             total: (rows) => mixedMoney(totalsByCurrency(rows, (i) => i.total)),
           },
           {
             label: "From",
+            value: (i) => i.supplier,
             render: (i) => (
               <>
                 <div>{i.supplier}</div>
@@ -232,6 +247,7 @@ export function ItemsTab({ doc, canEdit }: SectionProps) {
           {
             label: "Retail / saved",
             align: "right",
+            value: (i) => (i.source === "team" && i.retailPrice !== null ? itemSavings(i) : null),
             render: (i) =>
               i.source === "team" && i.retailPrice !== null ? (
                 <>
@@ -255,7 +271,14 @@ export function ItemsTab({ doc, canEdit }: SectionProps) {
               ),
           },
           {
+            label: "Currency",
+            exportOnly: true,
+            render: (i) => i.currency,
+            value: (i) => i.currency,
+          },
+          {
             label: "Bought",
+            value: (i) => i.date,
             render: (i) => (
               <>
                 <div className="whitespace-nowrap">{i.date ?? "—"}</div>
@@ -351,7 +374,14 @@ export function OrdersTab({ doc, canEdit }: SectionProps) {
       )}
       columns={[
         {
+          label: "Currency",
+          exportOnly: true,
+          render: (o) => o.currency,
+          value: (o) => o.currency,
+        },
+        {
           label: "Supplier",
+          value: (o) => o.supplier,
           render: (o) => (
             <>
               <div>{o.supplier}</div>
@@ -361,45 +391,53 @@ export function OrdersTab({ doc, canEdit }: SectionProps) {
         },
         {
           label: "Date",
+          value: (o) => o.date,
           render: (o) => <span className="whitespace-nowrap">{o.date ?? "—"}</span>,
         },
         {
           label: "Subtotal",
+          value: (o) => o.subtotal,
           align: "right",
           render: (o) => money(o.subtotal, o.currency),
           total: (rows) => mixedMoney(totalsByCurrency(rows, (o) => o.subtotal)),
         },
         {
           label: "Shipping",
+          value: (o) => o.shipping,
           align: "right",
           render: (o) => money(o.shipping, o.currency),
           total: (rows) => mixedMoney(totalsByCurrency(rows, (o) => num(o.shipping))),
         },
         {
           label: "Tax",
+          value: (o) => o.tax,
           align: "right",
           render: (o) => money(o.tax, o.currency),
           total: (rows) => mixedMoney(totalsByCurrency(rows, (o) => num(o.tax))),
         },
         {
           label: "Fees",
+          value: (o) => o.otherFees,
           align: "right",
           render: (o) => money(o.otherFees, o.currency),
           total: (rows) => mixedMoney(totalsByCurrency(rows, (o) => num(o.otherFees))),
         },
         {
           label: "Total",
+          value: (o) => o.total,
           align: "right",
           render: (o) => <span className="font-medium">{money(o.total, o.currency)}</span>,
           total: (rows) => mixedMoney(totalsByCurrency(rows, (o) => o.total)),
         },
         {
           label: "Paid with",
+          wide: true,
+          value: (o) => o.paymentMethod,
           render: (o) => (
             <>
               {small([o.paymentMethod, o.paidBy && `by ${o.paidBy}`].filter(Boolean).join(" · "))}
               {reimburseBadge(o)}
-              {small(o.notes)}
+              {note(o.notes)}
             </>
           ),
         },
@@ -491,7 +529,14 @@ export function ExpensesTab({ doc, canEdit }: SectionProps) {
       )}
       columns={[
         {
+          label: "Currency",
+          exportOnly: true,
+          render: (e) => e.currency,
+          value: (e) => e.currency,
+        },
+        {
           label: "Expense",
+          value: (e) => e.description,
           render: (e) => (
             <>
               <div>{e.description}</div>
@@ -500,16 +545,18 @@ export function ExpensesTab({ doc, canEdit }: SectionProps) {
                   .filter(Boolean)
                   .join(" · "),
               )}
-              {small(e.notes)}
+              {note(e.notes)}
             </>
           ),
         },
         {
           label: "Date",
+          value: (e) => e.date,
           render: (e) => <span className="whitespace-nowrap">{e.date ?? "—"}</span>,
         },
         {
           label: "Paid to",
+          value: (e) => e.payee,
           render: (e) => (
             <>
               <div>{e.payee}</div>
@@ -519,24 +566,29 @@ export function ExpensesTab({ doc, canEdit }: SectionProps) {
         },
         {
           label: "Amount",
+          value: (e) => e.amount,
           align: "right",
           render: (e) => money(e.amount, e.currency),
           total: (rows) => mixedMoney(totalsByCurrency(rows, (e) => e.amount)),
         },
         {
           label: "Tax",
+          value: (e) => e.tax,
           align: "right",
           render: (e) => money(e.tax, e.currency),
           total: (rows) => mixedMoney(totalsByCurrency(rows, (e) => num(e.tax))),
         },
         {
           label: "Total",
+          value: (e) => e.total,
           align: "right",
           render: (e) => <span className="font-medium">{money(e.total, e.currency)}</span>,
           total: (rows) => mixedMoney(totalsByCurrency(rows, (e) => e.total)),
         },
         {
           label: "Paid with",
+          wide: true,
+          value: (e) => e.paymentMethod,
           render: (e) => (
             <>
               {small([e.paymentMethod, e.paidBy && `by ${e.paidBy}`].filter(Boolean).join(" · "))}
@@ -721,7 +773,14 @@ function IncomeTable({ doc, canEdit }: SectionProps) {
       )}
       columns={[
         {
+          label: "Currency",
+          exportOnly: true,
+          render: (r) => r.currency,
+          value: (r) => r.currency,
+        },
+        {
           label: "From",
+          value: (r) => r.source,
           render: (r) => (
             <>
               <div>{r.source}</div>
@@ -730,15 +789,21 @@ function IncomeTable({ doc, canEdit }: SectionProps) {
             </>
           ),
         },
-        { label: "Status", render: (r) => <Badge tone={incomeTone[r.status]}>{r.status}</Badge> },
+        {
+          label: "Status",
+          value: (r) => r.status,
+          render: (r) => <Badge tone={incomeTone[r.status]}>{r.status}</Badge>,
+        },
         {
           label: "Amount",
+          value: (r) => r.amount,
           align: "right",
           render: (r) => <span className="font-medium">{money(r.amount, r.currency)}</span>,
           total: (rows) => mixedMoney(totalsByCurrency(rows, (r) => r.amount)),
         },
         {
           label: "Dates",
+          value: (r) => r.dateReceived ?? r.dateApplied,
           render: (r) => (
             <div className="whitespace-nowrap text-xs">
               {r.dateApplied && <div>Applied {r.dateApplied}</div>}
@@ -753,11 +818,12 @@ function IncomeTable({ doc, canEdit }: SectionProps) {
         },
         {
           label: "Conditions",
+          wide: true,
           render: (r) => (
             <>
-              {r.restrictions && small(`Spend on: ${r.restrictions}`)}
-              {r.recognition && small(`We owe: ${r.recognition}`)}
-              {small(r.notes)}
+              {r.restrictions && note(`Spend on: ${r.restrictions}`)}
+              {r.recognition && note(`We owe: ${r.recognition}`)}
+              {note(r.notes)}
             </>
           ),
         },
@@ -848,6 +914,7 @@ export function MembersTab({ doc, canEdit, contactsHidden }: SectionProps) {
       columns={[
         {
           label: "Name",
+          value: (m) => m.name,
           render: (m) => (
             <>
               <div>{m.name}</div>
@@ -859,25 +926,29 @@ export function MembersTab({ doc, canEdit, contactsHidden }: SectionProps) {
             </>
           ),
         },
-        { label: "Season", render: (m) => m.season },
+        { label: "Season", value: (m) => m.season, render: (m) => m.season },
         {
           label: "Status",
+          value: (m) => memberStatus(m),
           render: (m) => <Badge tone={memberTone[memberStatus(m)]}>{memberStatus(m)}</Badge>,
         },
         {
           label: "Due",
+          value: (m) => m.amountDue,
           align: "right",
           render: (m) => money(m.amountDue),
           total: (rows) => money(rows.reduce((t, m) => t + m.amountDue, 0)),
         },
         {
           label: "Paid",
+          value: (m) => m.amountPaid,
           align: "right",
           render: (m) => money(m.amountPaid),
           total: (rows) => money(rows.reduce((t, m) => t + m.amountPaid, 0)),
         },
         {
           label: "Owing",
+          value: (m) => memberOwing(m),
           align: "right",
           render: (m) =>
             memberOwing(m) > 0 ? (
@@ -889,6 +960,8 @@ export function MembersTab({ doc, canEdit, contactsHidden }: SectionProps) {
         },
         {
           label: "Payment",
+          wide: true,
+          value: (m) => m.paidDate,
           render: (m) => (
             <>
               {small(
@@ -896,7 +969,7 @@ export function MembersTab({ doc, canEdit, contactsHidden }: SectionProps) {
                   .filter(Boolean)
                   .join(" · "),
               )}
-              {small(m.notes)}
+              {note(m.notes)}
             </>
           ),
         },

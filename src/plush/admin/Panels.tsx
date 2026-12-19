@@ -9,6 +9,7 @@ import {
 } from "@/plush/admin.functions";
 import { EXPENSE_CATEGORIES } from "@/plush/admin-options";
 
+import { BrandMark } from "./Brand";
 import { mixedMoney, money, round2, todayIso, totalsByCurrency, type Currency } from "./format";
 import { memberOwing, teamSavings, teamSupplierSet } from "./calc";
 
@@ -27,10 +28,8 @@ function Stat({
 }) {
   return (
     <div className={`pa-card pa-stat p-4 ${tone ? `is-${tone}` : ""}`}>
-      <div className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-        {label}
-      </div>
-      <div className="pa-title mt-1 text-2xl tabular-nums">{value}</div>
+      <div className="pa-stat-label">{label}</div>
+      <div className="pa-stat-value">{value}</div>
       {sub && <div className="mt-1 text-xs text-muted-foreground">{sub}</div>}
     </div>
   );
@@ -157,7 +156,7 @@ export function Overview({ doc }: { doc: AdminDoc }) {
     <section className="space-y-6">
       {currencies.map((c) => (
         <div key={c}>
-          {currencies.length > 1 && <h2 className="pa-hand mb-2">{c}</h2>}
+          {currencies.length > 1 && <h2 className="pa-section-label mb-2">{c}</h2>}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat
               tone="green"
@@ -181,7 +180,7 @@ export function Overview({ doc }: { doc: AdminDoc }) {
         </div>
       ))}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card title={`Membership fees still owed (${owing.length})`}>
           {owing.length === 0 ? (
             <p className="text-muted-foreground">Everyone is paid up.</p>
@@ -495,17 +494,13 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="pa-card mx-auto mt-16 max-w-sm p-6 text-center">
-      <div className="pa-mascots" aria-hidden="true">
-        <span>🐱</span>
-        <span>🐰</span>
-        <span>🐻</span>
-      </div>
-      <h1 className="pa-title mt-4 text-2xl">Team PLUSH · Admin</h1>
-      <p className="pa-hand mt-1 text-muted-foreground">
-        team leads only <span className="pa-star">✦</span> no peeking!
-      </p>
-      <label htmlFor="admin-username" className="mt-5 block text-left text-sm font-bold">
+    <form onSubmit={onSubmit} className="pa-auth-card">
+      <BrandMark />
+      <p className="pa-kicker mt-8">FRC 11005 · Team admin</p>
+      <h1 className="pa-auth-title">Sign in</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Inventory, orders and team finances.</p>
+      <p className="pa-hand-note mt-1">team leads only ✦</p>
+      <label htmlFor="admin-username" className="pa-label mt-6">
         Username
       </label>
       <input
@@ -519,7 +514,7 @@ export function LoginForm() {
         onChange={(e) => setUsername(e.target.value)}
         className="mt-1 w-full px-3 py-2 text-sm"
       />
-      <label htmlFor="admin-password" className="mt-3 block text-left text-sm font-bold">
+      <label htmlFor="admin-password" className="pa-label mt-4">
         Password
       </label>
       <input
@@ -532,16 +527,16 @@ export function LoginForm() {
         className="mt-1 w-full px-3 py-2 text-sm"
       />
       {error && (
-        <p role="alert" className="mt-2 text-sm text-destructive">
+        <p role="alert" className="pa-banner is-error mt-4">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={busy || password === "" || username.trim() === ""}
-        className="pa-btn mt-5 w-full text-sm"
+        className="pa-btn mt-6 w-full justify-center py-2.5 text-sm"
       >
-        {busy ? "Checking…" : "Sign in"}
+        {busy ? "Signing in…" : "Sign in"}
       </button>
     </form>
   );
