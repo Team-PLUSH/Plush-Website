@@ -1093,6 +1093,9 @@ html.dark .icon-sun {
   margin-top: clamp(3.5rem, 7vw, 6rem);
   border-top: 1px solid var(--line-2);
 }
+.facts-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 .sec-tight .wrap > .facts:first-child,
 .sec-tight .wrap > .sub-head:first-child {
   margin-top: 0;
@@ -1402,7 +1405,7 @@ html.dark .season-stop.is-now .season-node {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .people-strip {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .people-strip .person:nth-child(even) {
   margin-top: 2.5rem;
@@ -4315,15 +4318,6 @@ html.dark .reach-map .leaflet-tile-pane {
 
 /* ── RESPONSIVE ────────────────────────────────────────────────── */
 @media (max-width: 1080px) {
-  .people-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .people-strip .person:nth-child(even) {
-    margin-top: 0;
-  }
-  .people-strip .person:nth-child(3n + 2) {
-    margin-top: 2rem;
-  }
   .season-stops {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     row-gap: 3rem;
@@ -4407,6 +4401,17 @@ html.dark .reach-map .leaflet-tile-pane {
   .facts > div:nth-child(4) {
     padding-left: 0;
     border-left: 0;
+  }
+  .facts-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .facts-4 > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .facts-4 > div:nth-child(4) {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--line);
   }
   .people-lg {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4497,9 +4502,6 @@ html.dark .reach-map .leaflet-tile-pane {
   .people {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem 0.9rem;
-  }
-  .people-strip .person:nth-child(3n + 2) {
-    margin-top: 0;
   }
   .people-strip .person:nth-child(even) {
     margin-top: 1.75rem;
