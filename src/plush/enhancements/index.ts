@@ -5,6 +5,7 @@ import { mountKonami } from "./konami";
 import { mountMotion } from "./motion";
 import { mountPatInteractions } from "./pat";
 import { mountRipples } from "./ripples";
+import { mountRobotClips } from "./robot-clips";
 import { mountSparkleTrail } from "./sparkle-trail";
 import { mountStickerChat } from "./sticker-chat";
 import { mountTrackRoadmap } from "./track-roadmap";
@@ -21,6 +22,7 @@ export function initPlushEnhancements(): Cleanup {
     mountTrackRoadmap(),
     mountStickerChat(),
     mountMotion(),
+    mountRobotClips(),
   ];
 
   return () => cleanups.forEach((cleanup) => cleanup());

@@ -493,7 +493,8 @@
             </p>
             <h3 class="robot-name fade">Droplet</h3>
             <p class="robot-sub fade">
-              2026 offseason robot, and the first machine to carry the PLUSH name.
+              Our 2026 offseason robot, and the first machine to carry the PLUSH name: a swerve
+              drivetrain that can spot an AprilTag and follow it.
             </p>
             <a class="link-arrow fade" href="#robots" data-page="robots"
               >See the robots
@@ -509,15 +510,15 @@
               </div>
               <div>
                 <dt>Vision</dt>
-                <dd>Limelight 3</dd>
+                <dd>Limelight 3G</dd>
               </div>
               <div>
-                <dt>Intake</dt>
-                <dd>Roller intake</dd>
+                <dt>Tag modes</dt>
+                <dd>Follow and line up</dd>
               </div>
               <div>
-                <dt>Targeting</dt>
-                <dd>Auto aim</dd>
+                <dt>Code</dt>
+                <dd>Java, command-based</dd>
               </div>
             </dl>
             <div class="next-bot fade">
@@ -1501,40 +1502,157 @@
     </header>
 
     <section class="sec sec-purple dots" aria-labelledby="droplet-title">
-      <div class="wrap robot-spread">
-        <div class="robot-copy">
-          <p class="tag tag-live fade">
-            <span class="live-dot" aria-hidden="true"></span>Current · 2026 offseason bot
-          </p>
-          <h3 class="robot-name fade" id="droplet-title">Droplet</h3>
-          <p class="robot-sub fade">
-            Our offseason robot, planned over the summer of 2026, and the first machine to carry the
-            PLUSH name.
-          </p>
+      <div class="wrap">
+        <div class="robot-spread robot-spread-photo">
+          <div class="robot-copy">
+            <p class="tag tag-live fade">
+              <span class="live-dot" aria-hidden="true"></span>Current · 2026 offseason bot
+            </p>
+            <h3 class="robot-name fade" id="droplet-title">Droplet</h3>
+            <p class="robot-sub fade">
+              Our 2026 offseason robot, and the first machine to carry the PLUSH name. Droplet is a
+              swerve drivetrain with a Limelight camera on the front. It can drive in any direction
+              while it turns, and it can spot an AprilTag and follow whoever is carrying it.
+            </p>
+            <dl class="specs fade">
+              <div>
+                <dt>Drivetrain</dt>
+                <dd>Four-module swerve</dd>
+              </div>
+              <div>
+                <dt>Motors</dt>
+                <dd>8, two per module</dd>
+              </div>
+              <div>
+                <dt>Vision</dt>
+                <dd>Limelight 3G</dd>
+              </div>
+              <div>
+                <dt>Tag modes</dt>
+                <dd>Follow a tag, line up with a tag</dd>
+              </div>
+              <div>
+                <dt>Code</dt>
+                <dd>Java, command-based</dd>
+              </div>
+            </dl>
+          </div>
+          <figure class="bot-shot fade">
+            <div class="bot-frame">
+              <img
+                src="/droplet/droplet.webp"
+                alt="Droplet from above: a square metal frame with a blue swerve module in each corner, and the battery, wiring and Limelight camera on a plywood base"
+                width="1200"
+                height="1200"
+                loading="lazy"
+              />
+            </div>
+          </figure>
         </div>
-        <div class="robot-data">
-          <dl class="specs fade">
-            <div>
-              <dt>Season</dt>
-              <dd>2026 offseason</dd>
+
+        <h4 class="sub-head fade">Droplet in action</h4>
+        <div class="bot-gallery fade">
+          <div class="bot-gallery-stack">
+            <figure class="bot-shot">
+              <div class="bot-frame" data-clip>
+                <video
+                  src="/droplet/driving.mp4"
+                  poster="/droplet/driving-poster.webp"
+                  width="854"
+                  height="480"
+                  aria-label="Video of Droplet driving around the shop floor"
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                ></video>
+                <button
+                  class="clip-toggle"
+                  type="button"
+                  data-label="video of Droplet driving around the shop floor"
+                  aria-label="Play video of Droplet driving around the shop floor"
+                >
+                  <svg class="clip-play" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4 2.5v11l9-5.5z" />
+                  </svg>
+                  <svg class="clip-pause" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />
+                  </svg>
+                </button>
+              </div>
+              <figcaption>Driving around</figcaption>
+            </figure>
+            <figure class="bot-shot bot-shot-fill">
+              <div class="bot-frame">
+                <img
+                  src="/droplet/pit-table.webp"
+                  alt="Droplet on the floor facing a table with an AprilTag taped to the front, while two people work on laptops behind it"
+                  width="1000"
+                  height="1076"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>Testing with a tag on the table</figcaption>
+            </figure>
+          </div>
+          <figure class="bot-shot">
+            <div class="bot-frame" data-clip>
+              <video
+                src="/droplet/follow-tag.mp4"
+                poster="/droplet/follow-tag-poster.webp"
+                width="480"
+                height="854"
+                aria-label="Video of Droplet following a hand-held AprilTag"
+                muted
+                loop
+                playsinline
+                preload="none"
+              ></video>
+              <button
+                class="clip-toggle"
+                type="button"
+                data-label="video of Droplet following a hand-held AprilTag"
+                aria-label="Play video of Droplet following a hand-held AprilTag"
+              >
+                <svg class="clip-play" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M4 2.5v11l9-5.5z" />
+                </svg>
+                <svg class="clip-pause" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />
+                </svg>
+              </button>
             </div>
-            <div>
-              <dt>Drivetrain</dt>
-              <dd>Swerve drive</dd>
+            <figcaption>Following a hand-held tag</figcaption>
+          </figure>
+          <figure class="bot-shot">
+            <div class="bot-frame" data-clip>
+              <video
+                src="/droplet/drive-to-tag.mp4"
+                poster="/droplet/drive-to-tag-poster.webp"
+                width="480"
+                height="854"
+                aria-label="Video of Droplet turning and driving across the floor"
+                muted
+                loop
+                playsinline
+                preload="none"
+              ></video>
+              <button
+                class="clip-toggle"
+                type="button"
+                data-label="video of Droplet turning and driving across the floor"
+                aria-label="Play video of Droplet turning and driving across the floor"
+              >
+                <svg class="clip-play" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M4 2.5v11l9-5.5z" />
+                </svg>
+                <svg class="clip-pause" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />
+                </svg>
+              </button>
             </div>
-            <div>
-              <dt>Vision</dt>
-              <dd>Limelight 3</dd>
-            </div>
-            <div>
-              <dt>Intake</dt>
-              <dd>Roller intake</dd>
-            </div>
-            <div>
-              <dt>Targeting</dt>
-              <dd>Auto aim</dd>
-            </div>
-          </dl>
+            <figcaption>Turning while it drives</figcaption>
+          </figure>
         </div>
       </div>
     </section>
