@@ -4316,6 +4316,107 @@ html.dark .reach-map .leaflet-tile-pane {
   }
 }
 
+/* ── ROBOT PHOTOS & CLIPS ──────────────────────────────────────── */
+.robot-spread-photo {
+  align-items: center;
+  --accent: var(--green);
+}
+.bot-shot {
+  margin: 0;
+}
+.bot-frame {
+  position: relative;
+  overflow: hidden;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-sm);
+  box-shadow: 5px 5px 0 var(--accent, var(--purple));
+  background: var(--surface);
+}
+.bot-frame img,
+.bot-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.bot-shot figcaption {
+  margin-top: 0.8rem;
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
+/* Column widths are picked so the two stacked pictures end level with the tall clips. */
+.bot-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 0.97fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin-top: 2rem;
+  --accent: var(--violet);
+}
+.bot-gallery-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  --accent: var(--blue);
+}
+.bot-gallery > .bot-shot:last-child {
+  --accent: var(--green);
+}
+.bot-shot-fill {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.bot-shot-fill .bot-frame {
+  flex: 1;
+  min-height: 15rem;
+}
+.bot-shot-fill img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.clip-toggle {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: var(--bw) solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.clip-toggle svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+.clip-pause,
+.is-playing .clip-play {
+  display: none;
+}
+.is-playing .clip-pause {
+  display: block;
+}
+@media (max-width: 760px) {
+  .bot-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bot-gallery-stack {
+    grid-column: 1 / -1;
+  }
+  .bot-shot-fill .bot-frame {
+    flex: none;
+  }
+  .bot-shot-fill img {
+    position: static;
+    height: auto;
+  }
+}
+
 /* ── RESPONSIVE ────────────────────────────────────────────────── */
 @media (max-width: 1080px) {
   .season-stops {
