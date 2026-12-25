@@ -96,4 +96,5 @@ discount, the retail price minus what we paid.
 
 - Gmail: teamplushrobotics@gmail.com
 - Website: frc11740.ca
-- YouTube, Instagram, LinkedIn, TikTok, Facebook, X: @frc11740
+- YouTube, Instagram, TikTok, Facebook, X: @frc11005
+- LinkedIn: frc11740

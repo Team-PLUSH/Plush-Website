@@ -27,12 +27,12 @@ export const SITE_DESCRIPTION =
 export const OG_IMAGE_URL = `${SITE_ORIGIN}/og-image.png?v=2`;
 
 const SOCIAL_PROFILES = [
-  "https://instagram.com/frc11740",
-  "https://youtube.com/@frc11740",
+  "https://instagram.com/frc11005",
+  "https://youtube.com/@frc11005",
   "https://linkedin.com/company/frc11740",
-  "https://tiktok.com/@frc11740",
-  "https://facebook.com/frc11740",
-  "https://x.com/frc11740",
+  "https://tiktok.com/@frc11005",
+  "https://facebook.com/frc11005",
+  "https://x.com/frc11005",
 ];
 
 /**
