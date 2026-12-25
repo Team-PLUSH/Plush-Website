@@ -6,16 +6,10 @@ what's left needs an account/dashboard, a file, or a decision — see below.
 
 ## Blocked on the user (not code)
 
-- [ ] **Social accounts vs team number** _(added 2026-12-04)_. The site says
-      **FRC 11005**, but the domain and every social link still use
-      **frc11740**. Once the new accounts exist, update the handles in:
-  - `src/lib/seo.ts` → `SOCIAL_PROFILES` (Instagram, YouTube, LinkedIn,
-    TikTok, Facebook, X), which feeds the search-engine (JSON-LD) data.
-  - `src/plush/content/plush-body.html` → Socials page links and the
-    "@frc11740 everywhere" kicker, plus the `@frc11740` mentions on the
-    Robots, Sponsors and Privacy pages (`grep -n frc11740` finds them all).
-  - Leave `frc11740.ca` (`SITE_ORIGIN`, Privacy / Terms) alone unless the
-    domain changes too. That needs DNS and Vercel work, not just code.
+- [ ] **LinkedIn handle.** Every other social link now uses **frc11005**; LinkedIn
+      is still `company/frc11740`. If that page is renamed, update
+      `src/lib/seo.ts` → `SOCIAL_PROFILES` and the Socials page link in
+      `src/plush/content/plush-body.html`.
 - [ ] **Replace `public/sponsorship-package.pdf`** with the current 9-page
       export (the file exists — it just needs to be saved into the repo and
       committed; a binary can't be written from a chat attachment). The old

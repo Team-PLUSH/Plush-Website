@@ -4752,3 +4752,20 @@ html.dark .logo-cell.logo-on-dark,
 .sponsor-logo.logo-on-dark {
   background: #1f2342;
 }
+
+/* Logo rows with four sponsors: a 2 × 2 grid. In the default three columns the
+   fourth logo would wrap into the narrow tier-label column. */
+.logo-wall-row-pairs {
+  grid-template-columns: 9rem repeat(2, minmax(0, 1fr));
+}
+.logo-wall-row-pairs .logo-wall-tier {
+  grid-row: 1 / span 2;
+}
+@media (max-width: 900px) {
+  .logo-wall-row-pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .logo-wall-row-pairs .logo-wall-tier {
+    grid-row: auto;
+  }
+}
