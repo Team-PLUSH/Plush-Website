@@ -22,7 +22,7 @@ export function renderErrorPage(): string {
       <p>Something went wrong on our end. You can try refreshing or head back home.</p>
       <div class="actions">
         <a class="primary" href="/">Reload the site</a>
-        <a class="secondary" href="mailto:teamplushrobotics@gmail.com">Contact the team</a>
+        <a class="secondary" href="mailto:teamplushrobotics@frc11005.ca">Contact the team</a>
       </div>
     </div>
   </body>

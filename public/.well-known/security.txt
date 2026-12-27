@@ -1,7 +1,7 @@
 # Team PLUSH / FRC 11005 — security contact
 # https://securitytxt.org/
 
-Contact: mailto:teamplushrobotics@gmail.com
+Contact: mailto:teamplushrobotics@frc11005.ca
 Expires: 2027-08-28T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://www.frc11005.ca/.well-known/security.txt
